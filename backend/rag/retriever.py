@@ -1,6 +1,8 @@
 from pathlib import Path
 
 import chromadb
+
+from backend.observability.langfuse_tracing import trace_step
 from sentence_transformers import SentenceTransformer
 
 
@@ -34,11 +36,12 @@ def retrieve_information(query, top_k=2):
     if count == 0:
         return []
 
-    query_embedding = _get_model().encode(query).tolist()
-    results = collection.query(
-        query_embeddings=[query_embedding],
-        n_results=min(top_k, count)
-    )
+    with trace_step("labwise_rag_retrieval", metadata={"top_k": top_k, "collection": COLLECTION_NAME}) as span:
+        query_embedding = _get_model().encode(query).tolist()
+        results = collection.query(
+            query_embeddings=[query_embedding],
+            n_results=min(top_k, count)
+        )
 
     retrieved_chunks = []
     documents = results.get("documents", [[]])[0]
@@ -52,6 +55,13 @@ def retrieve_information(query, top_k=2):
             "source": metadata.get("source", "Unknown source"),
             "chunk_id": metadata.get("chunk_id"),
             "distance": distances[index] if index < len(distances) else None
+        })
+
+    if span is not None:
+        span.update(metadata={
+            "top_k": top_k,
+            "returned_chunks": len(retrieved_chunks),
+            "sources": sorted({chunk["source"] for chunk in retrieved_chunks}),
         })
 
     return retrieved_chunks
