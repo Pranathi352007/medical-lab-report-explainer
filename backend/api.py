@@ -12,7 +12,7 @@ from backend.parameter_matching.exact_matching import load_alias_dictionary
 from backend.parameter_matching.unit_matching import load_unit_dictionary
 from backend.reference_classification.classification_engine import classify_report_results
 from backend.rag.retriever import retrieve_information
-from backend.llm.llm_explainer import explain_patient_result
+from backend.llm.llm_explainer import generate_batch_explanations
 
 app = FastAPI(title="LabWise CBC Report API")
 
@@ -153,6 +153,8 @@ async def analyze_report(
 
         combined_df = combined_df.astype(object).where(pd.notna(combined_df), None)
         results = []
+        batch_items = []
+        result_indexes = []
 
         for row in combined_df.to_dict(orient="records"):
             row["explanation"] = {
@@ -182,19 +184,11 @@ async def analyze_report(
                         "Reference_Range": reference_range,
                         "Classification": classification
                     }
-                    try:
-                        explanation = explain_patient_result(patient_result, chunks)
-                        row["explanation"] = {
-                            "status": "generated",
-                            "text": explanation,
-                            "message": None
-                        }
-                    except Exception:
-                        row["explanation"] = {
-                            "status": "unavailable",
-                            "text": None,
-                            "message": "The automatic explanation could not be generated. Check that Ollama is running and the configured model is available."
-                        }
+                    batch_items.append({
+                        "patient_result": patient_result,
+                        "retrieved_chunks": chunks
+                    })
+                    result_indexes.append(len(results))
                 elif not chunks:
                     row["explanation"]["message"] = "No relevant knowledge was retrieved, so an explanation was not generated."
                 else:
@@ -208,6 +202,27 @@ async def analyze_report(
                 row["explanation"]["message"] = "Explanation skipped because the parameter was not confidently matched."
 
             results.append(row)
+
+        if batch_items:
+            try:
+                batch_explanations = generate_batch_explanations(batch_items)
+                for batch_index, result_index in enumerate(result_indexes):
+                    results[result_index]["explanation"] = {
+                        "status": "generated",
+                        "text": batch_explanations[batch_index],
+                        "message": None
+                    }
+            except Exception:
+                for result_index in result_indexes:
+                    results[result_index]["explanation"] = {
+                        "status": "unavailable",
+                        "text": None,
+                        "message": (
+                            "The automatic explanations could not be generated. "
+                            "Check that Ollama is running and llama3.2:1b is available. "
+                            "Report extraction and reference assessment are still provided."
+                        )
+                    }
 
         return {
             "filename": file.filename,
