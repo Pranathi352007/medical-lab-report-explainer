@@ -3,3 +3,12 @@ numpy
 matplotlib
 seaborn
 jupyter
+PyMuPDF
+RapidFuzz
+sentence-transformers
+chromadb
+langchain-text-splitters
+requests
+fastapi
+uvicorn
+python-multipart
