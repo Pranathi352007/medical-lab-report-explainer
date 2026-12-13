@@ -2,6 +2,8 @@ import json
 import re
 import requests
 
+from backend.observability.langfuse_tracing import trace_generation, record_generation_usage
+
 OLLAMA_URL = "http://localhost:11434/api/chat"
 MODEL_NAME = "llama3.2:1b"
 
@@ -114,16 +116,19 @@ Rules:
 - Keep the answer concise.
 """
     schema = {"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"], "additionalProperties": False}
-    response = requests.post(
-        OLLAMA_URL,
-        json={"model": MODEL_NAME, "messages": [
-            {"role": "system", "content": "You are LabWise, an educational CBC assistant. Use report data for personal results and retrieved knowledge for education. Never diagnose."},
-            {"role": "user", "content": prompt}
-        ], "format": schema, "stream": False, "options": {"temperature": 0, "num_predict": 220}, "keep_alive": "10m"},
-        timeout=90
-    )
-    response.raise_for_status()
-    answer = json.loads(response.json()["message"]["content"]).get("answer")
+    with trace_generation("labwise_chat_generation", MODEL_NAME, {"max_output_tokens": 220}) as generation:
+        response = requests.post(
+            OLLAMA_URL,
+            json={"model": MODEL_NAME, "messages": [
+                {"role": "system", "content": "You are LabWise, an educational CBC assistant. Use report data for personal results and retrieved knowledge for education. Never diagnose."},
+                {"role": "user", "content": prompt}
+            ], "format": schema, "stream": False, "options": {"temperature": 0, "num_predict": 220}, "keep_alive": "10m"},
+            timeout=90
+        )
+        response.raise_for_status()
+        response_data = response.json()
+        record_generation_usage(generation, response_data)
+    answer = json.loads(response_data["message"]["content"]).get("answer")
     if not isinstance(answer, str) or not answer.strip():
         raise ValueError("The language model returned an empty answer.")
     return {"answer": answer.strip(), "intent": "education_or_combined", "sources": retrieved_chunks}
