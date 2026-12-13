@@ -15,7 +15,7 @@ from backend.reference_classification.classification_engine import classify_repo
 from backend.rag.retriever import retrieve_information
 from backend.llm.llm_explainer import generate_batch_explanations
 from backend.llm.chat_answer import generate_report_answer, is_report_lookup_question, is_diagnostic_advice_request
-from backend.observability.langfuse_tracing import trace_request, mark_safety_refusal
+from backend.observability.langfuse_tracing import trace_request, trace_step, mark_safety_refusal
 
 app = FastAPI(title="LabWise CBC Report API")
 
@@ -178,14 +178,16 @@ async def analyze_report(
             temp_file.write(content)
             temp_path = temp_file.name
 
-        extracted_text = extract_pdf_text(temp_path)
+        with trace_step("labwise_pdf_text_extraction", metadata={"file_type": "pdf"}):
+            extracted_text = extract_pdf_text(temp_path)
         if not extracted_text.strip():
             raise HTTPException(
                 status_code=422,
                 detail="No selectable text was found. Scanned PDFs need OCR support, which is not enabled yet."
             )
 
-        extracted_df = extract_cbc_parameters(extracted_text)
+        with trace_step("labwise_cbc_parameter_extraction"):
+            extracted_df = extract_cbc_parameters(extracted_text)
         if extracted_df.empty:
             raise HTTPException(
                 status_code=422,
@@ -216,12 +218,13 @@ async def analyze_report(
                 accepted_indices.append(index)
 
         if report_results:
-            classified = classify_report_results(
-                report_results,
-                sex=sex,
-                age=patient_age,
-                lab_name=lab_name.strip() or None
-            )
+            with trace_step("labwise_reference_classification", metadata={"parameter_count": len(report_results)}):
+                classified = classify_report_results(
+                    report_results,
+                    sex=sex,
+                    age=patient_age,
+                    lab_name=lab_name.strip() or None
+                )
             classification_df = pd.DataFrame(classified, index=accepted_indices)
             for column in [
                 "Lower_Limit", "Upper_Limit", "Reference_Source",
