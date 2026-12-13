@@ -1,4 +1,3 @@
-
 import requests
 
 from backend.rag.retriever import retrieve_information
@@ -9,53 +8,37 @@ MODEL_NAME = "llama3.2:1b"
 
 
 def generate_explanation(patient_result, retrieved_chunks):
-
-    context = ""
-
-    for chunk in retrieved_chunks:
-        context += (
-            f"Source: {chunk['source']}\n"
-            f"Information: {chunk['content']}\n\n"
-        )
+    context = "\n\n".join(
+        f"Source: {chunk['source']}\nInformation: {chunk['content']}"
+        for chunk in retrieved_chunks
+    )
 
     prompt = f"""
-You are a medical laboratory report explanation assistant.
+You explain CBC laboratory results in simple, neutral English.
 
-Your task is to explain the supplied CBC result in simple English.
-
-PATIENT RESULT:
+PATIENT RESULT (provided by the application; do not alter it):
 {patient_result}
 
-RETRIEVED MEDICAL INFORMATION:
+RETRIEVED KNOWLEDGE:
 {context}
 
-STRICT RULES:
+Rules:
+- Treat the supplied value, unit, reference range and classification as fixed data. Never recalculate or change them.
+- Describe Low as below the selected reference range, Normal as within it, and High as above it.
+- Explain what the parameter measures only using the retrieved knowledge.
+- Do not infer a disease, cause, prognosis, or clinical significance not explicitly supported by the retrieved knowledge.
+- Do not recommend medicines, supplements, tests, or treatments.
+- Do not invent missing values or reference ranges. If the range is unavailable, say so.
+- If the retrieved knowledge does not explain the parameter adequately, state that the knowledge base has limited information.
+- This is educational information, not a diagnosis.
 
-1. Treat the supplied Classification as final.
-2. Never change or contradict the supplied Classification.
-3. If Classification is Low, say the result is below the selected reference range.
-4. If Classification is Normal, say the result is within the selected reference range.
-5. If Classification is High, say the result is above the selected reference range.
-6. Explain the parameter using the retrieved medical information.
-7. Do not introduce medical facts that are absent from the retrieved information.
-8. Do not make a diagnosis or recommend medicines or treatments.
-9. Do not claim that a result is normal when its classification is Low or High.
-10. Do not make claims about age or sex applicability unless explicitly supplied and verified.
-11. If retrieved information is insufficient, clearly mention that.
-12. Do not invent missing patient values or reference ranges.
+Use these short headings:
+What this parameter measures:
+Your result:
+Explanation:
+Important note:
 
-FORMAT YOUR RESPONSE:
-
-Parameter:
-Patient Value:
-Reference Range:
-Classification:
-
-What does this parameter measure?
-Explain the result:
-Important Note:
-
-Keep the explanation simple, accurate and concise.
+Keep the answer concise and easy to understand.
 """
 
     response = requests.post(
@@ -64,52 +47,33 @@ Keep the explanation simple, accurate and concise.
             "model": MODEL_NAME,
             "messages": [
                 {
-                    "role": "user",
-                    "content": prompt
-                }
+                    "role": "system",
+                    "content": "Use only the supplied report data and retrieved educational context. Follow all safety rules in the user prompt."
+                },
+                {"role": "user", "content": prompt}
             ],
             "stream": False
         },
         timeout=120
     )
-
     response.raise_for_status()
-
     result = response.json()
+    return result["message"]["content"].strip()
 
-    return result["message"]["content"]
 
-
-def explain_patient_result(patient_result):
-
-    parameter = patient_result["Parameter"]
-
-    query = (
-        f"What is {parameter} "
-        "and what is its function?"
-    )
-
-    retrieved_chunks = retrieve_information(
-        query,
-        top_k=2
-    )
+def explain_patient_result(patient_result, retrieved_chunks=None):
+    if retrieved_chunks is None:
+        parameter = patient_result["Parameter"]
+        query = f"What is {parameter} and what does it measure or do?"
+        retrieved_chunks = retrieve_information(query, top_k=2)
 
     if not retrieved_chunks:
-        return (
-            "Medical information could not be retrieved "
-            "for this parameter."
-        )
+        return "A simple-English explanation could not be generated because relevant educational information was not found."
 
-    explanation = generate_explanation(
-        patient_result,
-        retrieved_chunks
-    )
-
-    return explanation
+    return generate_explanation(patient_result, retrieved_chunks)
 
 
 if __name__ == "__main__":
-
     patient_result = {
         "Parameter": "Hemoglobin",
         "Value": 11.2,
@@ -117,31 +81,4 @@ if __name__ == "__main__":
         "Reference_Range": "12.0 - 16.5 g/dL",
         "Classification": "Low"
     }
-
-    print("\nRETRIEVING MEDICAL INFORMATION\n")
-
-    query = (
-        f"What is {patient_result['Parameter']} "
-        "and what is its function?"
-    )
-
-    retrieved_chunks = retrieve_information(
-        query,
-        top_k=2
-    )
-
-    for chunk in retrieved_chunks:
-        print("Source:", chunk["source"])
-        print("Content:", chunk["content"])
-        print("Distance:", chunk["distance"])
-        print()
-
-    if not retrieved_chunks:
-        print("No relevant medical information was retrieved.")
-
-    else:
-        print("\nGENERATING MEDICAL EXPLANATION\n")
-
-        explanation = explain_patient_result(patient_result)
-
-        print(explanation)
+    print(explain_patient_result(patient_result))
