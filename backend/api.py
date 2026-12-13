@@ -14,9 +14,25 @@ from backend.parameter_matching.unit_matching import load_unit_dictionary
 from backend.reference_classification.classification_engine import classify_report_results
 from backend.rag.retriever import retrieve_information
 from backend.llm.llm_explainer import generate_batch_explanations
-from backend.llm.chat_answer import generate_report_answer, is_report_lookup_question
+from backend.llm.chat_answer import generate_report_answer, is_report_lookup_question, is_diagnostic_advice_request
+from backend.observability.langfuse_tracing import trace_request, mark_safety_refusal
 
 app = FastAPI(title="LabWise CBC Report API")
+
+@app.middleware("http")
+async def langfuse_request_tracing(request, call_next):
+    session_id = request.headers.get("x-session-id") or "labwise-anonymous-session"
+    endpoint = request.url.path.strip("/").replace("/", "_") or "root"
+    with trace_request(
+        name=f"labwise_{endpoint}",
+        session_id=session_id,
+        tags=["labwise", endpoint],
+        metadata={"http_method": request.method, "endpoint": endpoint},
+    ) as trace:
+        request.state.langfuse_trace = trace
+        response = await call_next(request)
+        return response
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -60,6 +76,20 @@ def chat_about_report(request: ChatRequest):
         raise HTTPException(status_code=400, detail="No usable report information was supplied.")
 
     try:
+        if is_diagnostic_advice_request(question):
+            mark_safety_refusal(getattr(request.state, "langfuse_trace", None))
+            return {
+                "answer": (
+                    "I can explain CBC terms and compare values with the selected reference "
+                    "range, but I cannot diagnose a condition or recommend medicines or "
+                    "treatment. Please discuss personal medical concerns with a qualified "
+                    "healthcare professional."
+                ),
+                "intent": "safety_refusal",
+                "sources": [],
+                "retrieval_status": "not_applicable"
+            }
+
         if is_report_lookup_question(question):
             retrieved_chunks = []
         else:
