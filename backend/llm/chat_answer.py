@@ -1,77 +1,114 @@
 import json
-
+import re
 import requests
-
 
 OLLAMA_URL = "http://localhost:11434/api/chat"
 MODEL_NAME = "llama3.2:1b"
 
+ALIASES = {
+    "hemoglobin": ["hemoglobin", "haemoglobin", "hb"],
+    "rbc": ["rbc", "red blood cell"],
+    "hematocrit": ["hematocrit", "haematocrit", "hct", "pcv"],
+    "mcv": ["mcv", "mean corpuscular volume"],
+    "mch": ["mch", "mean corpuscular hemoglobin"],
+    "mchc": ["mchc"],
+    "rdw-cv": ["rdw", "rdw-cv"],
+    "wbc": ["wbc", "white blood cell", "leukocyte"],
+    "neutrophils": ["neutrophil"], "lymphocytes": ["lymphocyte"],
+    "monocytes": ["monocyte"], "eosinophils": ["eosinophil"],
+    "basophils": ["basophil"],
+    "platelet count": ["platelet", "platelets", "plt"],
+    "mpv": ["mpv", "mean platelet volume"]
+}
 
-def generate_report_answer(question, report_context, retrieved_chunks):
-    report_text = json.dumps(report_context, ensure_ascii=False)
-    knowledge_text = "\n\n".join(
-        f"Source: {chunk.get('source', 'Unknown source')}\n"
-        f"Content: {chunk.get('content', '')}"
-        for chunk in retrieved_chunks
+
+def _find_parameter(question, report_context, history):
+    text = " ".join([question] + [
+        str(message.get("content", ""))
+        for message in history[-4:] if isinstance(message, dict)
+    ]).lower()
+    for item in report_context:
+        name = str(item.get("Standard_Name") or item.get("Parameter") or "").lower()
+        for alias in ALIASES.get(name, [name] if name else []):
+            if alias and re.search(r"\b" + re.escape(alias) + r"\b", text):
+                return item
+    return None
+
+
+def _intent(question):
+    q = question.lower()
+    if any(x in q for x in ["reference range", "normal range", "normal value", "range for", "what range", "how much should"]):
+        return "range"
+    if any(x in q for x in ["is my", "are my", "normal", "high", "low", "what about my", "result", "level"]):
+        return "result"
+    return "education"
+
+
+def generate_report_answer(question, report_context, retrieved_chunks, conversation_history=None):
+    history = conversation_history or []
+    item = _find_parameter(question, report_context, history)
+    intent = _intent(question)
+
+    if item and intent in ("result", "range"):
+        name = item.get("Standard_Name") or item.get("Parameter") or "This parameter"
+        value, unit = item.get("Value"), item.get("Unit") or ""
+        low, high = item.get("Lower_Limit"), item.get("Upper_Limit")
+        selected_range = f"{low}–{high} {unit}".strip() if low is not None and high is not None else None
+        classification = item.get("Classification")
+        source = item.get("Reference_Source") or "the selected reference dataset"
+
+        if intent == "range":
+            answer = (
+                f"For {name} in your uploaded report, the selected reference range is {selected_range}. "
+                f"The range source is {source}."
+                if selected_range else
+                f"A suitable reference range for {name} was not selected for your report, so LabWise cannot assume one."
+            )
+        elif value is None:
+            answer = f"{name} is not reported with a measured value in the uploaded report."
+        elif not classification or classification == "Not Assessed":
+            answer = f"Your {name} result is {value} {unit}. LabWise could not assess it because an applicable reference range was not selected."
+        else:
+            range_text = f" The selected reference range is {selected_range}." if selected_range else ""
+            answer = f"Your {name} result is {value} {unit}. The report assessment classifies it as {classification}.{range_text} The reference source is {source}. This comparison alone is not a diagnosis."
+        return {"answer": answer, "intent": intent, "sources": []}
+
+    knowledge = "\n\n".join(
+        f"Source: {c.get('source', 'Unknown source')}\nContent: {c.get('content', '')}"
+        for c in retrieved_chunks
     )
-
-    schema = {
-        "type": "object",
-        "properties": {"answer": {"type": "string"}},
-        "required": ["answer"],
-        "additionalProperties": False
-    }
-
     prompt = f"""
-Answer the user's question about a CBC report in simple, neutral English.
+Answer the user's CBC question in simple, neutral English.
 
-USER QUESTION:
-{question}
-
-UPLOADED REPORT DATA (treat as the only source of this user's measurements):
-{report_text}
-
+CURRENT QUESTION: {question}
+RECENT CONVERSATION: {json.dumps(history[-6:], ensure_ascii=False)}
+UPLOADED REPORT DATA (authoritative for measurements, selected ranges and classifications):
+{json.dumps(report_context, ensure_ascii=False)}
 RETRIEVED EDUCATIONAL KNOWLEDGE:
-{knowledge_text}
+{knowledge}
 
 Rules:
-- Answer only what the user asked.
-- Use report values, units, reference ranges, and classifications exactly as supplied.
-- Explain medical terms using retrieved educational knowledge only.
-- Never invent measurements, reference ranges, or missing information.
-- Do not diagnose, estimate disease risk, infer causes, or recommend medicines, supplements, tests, or treatment.
-- If the report does not contain the requested value, say it is not reported in the uploaded report.
-- If the retrieved knowledge does not support an explanation, say the knowledge base does not contain enough information.
-- A low/high flag is only a comparison with the selected reference range; do not interpret it as a diagnosis.
-- Encourage the user to discuss personal medical concerns with a qualified healthcare professional.
-- Keep the answer concise and understandable.
+- For meaning/function questions, explain only from retrieved educational knowledge.
+- For personal values, ranges or Low/Normal/High status, use exact structured report data. Never reinterpret or change its Classification.
+- For combined questions, use retrieved knowledge for meaning and report data for the user's result.
+- Resolve follow-ups such as "what about my platelets?" using recent conversation.
+- Never use educational chunks as the source of patient measurements or selected ranges.
+- Never invent missing values, ranges, units or sources. Say when unavailable.
+- Do not diagnose, infer causes or disease risk, or recommend treatment, medicines or tests.
+- A low/high flag is only a comparison with the selected reference range.
+- Keep the answer concise.
 """
-
+    schema = {"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"], "additionalProperties": False}
     response = requests.post(
         OLLAMA_URL,
-        json={
-            "model": MODEL_NAME,
-            "messages": [
-                {
-                    "role": "system",
-                    "content": (
-                        "You are LabWise, an educational CBC report assistant. "
-                        "Never diagnose or provide treatment advice. Follow the JSON schema."
-                    )
-                },
-                {"role": "user", "content": prompt}
-            ],
-            "format": schema,
-            "stream": False,
-            "options": {"temperature": 0, "num_predict": 450}
-        },
+        json={"model": MODEL_NAME, "messages": [
+            {"role": "system", "content": "You are LabWise, an educational CBC assistant. Use report data for personal results and retrieved knowledge for education. Never diagnose."},
+            {"role": "user", "content": prompt}
+        ], "format": schema, "stream": False, "options": {"temperature": 0, "num_predict": 450}},
         timeout=180
     )
     response.raise_for_status()
-    parsed = json.loads(response.json()["message"]["content"])
-    answer = parsed.get("answer")
-
+    answer = json.loads(response.json()["message"]["content"]).get("answer")
     if not isinstance(answer, str) or not answer.strip():
         raise ValueError("The language model returned an empty answer.")
-
-    return answer.strip()
+    return {"answer": answer.strip(), "intent": "education_or_combined", "sources": retrieved_chunks}
