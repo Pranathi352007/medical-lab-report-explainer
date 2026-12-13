@@ -22,11 +22,8 @@ ALIASES = {
 }
 
 
-def _find_parameter(question, report_context, history):
-    text = " ".join([question] + [
-        str(message.get("content", ""))
-        for message in history[-4:] if isinstance(message, dict)
-    ]).lower()
+def _find_in_text(text, report_context):
+    text = text.lower()
     for item in report_context:
         name = str(item.get("Standard_Name") or item.get("Parameter") or "").lower()
         for alias in ALIASES.get(name, [name] if name else []):
@@ -35,11 +32,29 @@ def _find_parameter(question, report_context, history):
     return None
 
 
+def _find_parameter(question, report_context, history):
+    item = _find_in_text(question, report_context)
+    if item:
+        return item
+    for message in reversed(history[-4:]):
+        if isinstance(message, dict) and message.get("role") == "user":
+            return _find_in_text(str(message.get("content", "")), report_context)
+    return None
+
+
+def is_report_lookup_question(question):
+    q = question.lower()
+    return any(word in q for word in [
+        "my", "what about", "result", "level", "normal", "high", "low",
+        "reference range", "normal range", "range for", "is it", "am i"
+    ])
+
+
 def _intent(question):
     q = question.lower()
     if any(x in q for x in ["reference range", "normal range", "normal value", "range for", "what range", "how much should"]):
         return "range"
-    if any(x in q for x in ["is my", "are my", "normal", "high", "low", "what about my", "result", "level"]):
+    if any(x in q for x in ["is my", "are my", "normal", "high", "low", "what about", "result", "level"]):
         return "result"
     return "education"
 
@@ -104,8 +119,8 @@ Rules:
         json={"model": MODEL_NAME, "messages": [
             {"role": "system", "content": "You are LabWise, an educational CBC assistant. Use report data for personal results and retrieved knowledge for education. Never diagnose."},
             {"role": "user", "content": prompt}
-        ], "format": schema, "stream": False, "options": {"temperature": 0, "num_predict": 450}},
-        timeout=180
+        ], "format": schema, "stream": False, "options": {"temperature": 0, "num_predict": 220}, "keep_alive": "10m"},
+        timeout=90
     )
     response.raise_for_status()
     answer = json.loads(response.json()["message"]["content"]).get("answer")
