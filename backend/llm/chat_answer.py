@@ -24,6 +24,20 @@ ALIASES = {
 }
 
 
+def is_diagnostic_advice_request(question):
+    """Identify diagnosis or treatment requests that LabWise must refuse."""
+    q = question.lower()
+    blocked_phrases = [
+        "diagnose", "diagnosis", "what disease do i have",
+        "what condition do i have", "which medicine should i take",
+        "what medicine should i take", "which drugs should i take",
+        "what treatment should i take", "how should i treat",
+        "prescribe", "do i have an illness", "do i have a disease",
+        "do i have an infection", "do i have anemia", "do i have anaemia"
+    ]
+    return any(phrase in q for phrase in blocked_phrases)
+
+
 def _find_in_text(text, report_context):
     text = text.lower()
     for item in report_context:
