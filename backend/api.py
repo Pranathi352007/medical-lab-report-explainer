@@ -12,6 +12,7 @@ from backend.parameter_matching.exact_matching import load_alias_dictionary
 from backend.parameter_matching.unit_matching import load_unit_dictionary
 from backend.reference_classification.classification_engine import classify_report_results
 from backend.rag.retriever import retrieve_information
+from backend.llm.llm_explainer import explain_patient_result
 
 app = FastAPI(title="LabWise CBC Report API")
 
@@ -34,6 +35,7 @@ def build_educational_context(parameter_name):
         return {
             "status": "unavailable",
             "items": [],
+            "chunks": [],
             "message": "Educational retrieval is unavailable. Check that the RAG knowledge base is built."
         }
 
@@ -41,6 +43,7 @@ def build_educational_context(parameter_name):
         return {
             "status": "not_found",
             "items": [],
+            "chunks": [],
             "message": "No relevant educational information was found."
         }
 
@@ -50,7 +53,8 @@ def build_educational_context(parameter_name):
             {"content": chunk["content"], "source": chunk["source"]}
             for chunk in chunks
         ],
-        "message": "Retrieved educational context only; it is not a patient-specific interpretation."
+        "chunks": chunks,
+        "message": "Retrieved educational context only; it is not a diagnosis."
     }
 
 
@@ -151,14 +155,58 @@ async def analyze_report(
         results = []
 
         for row in combined_df.to_dict(orient="records"):
+            row["explanation"] = {
+                "status": "not_available",
+                "text": None,
+                "message": "An explanation is not available for this parameter."
+            }
+
             if row.get("Final_Status") == "Accepted" and row.get("Standard_Name"):
-                row["educational_context"] = build_educational_context(row["Standard_Name"])
+                educational = build_educational_context(row["Standard_Name"])
+                chunks = educational.pop("chunks")
+                row["educational_context"] = educational
+
+                classification = row.get("Classification")
+                if chunks and classification in ["Low", "Normal", "High"]:
+                    lower = row.get("Lower_Limit")
+                    upper = row.get("Upper_Limit")
+                    reference_range = (
+                        f"{lower} - {upper} {row.get('Unit') or ''}".strip()
+                        if lower is not None and upper is not None
+                        else "Unavailable"
+                    )
+                    patient_result = {
+                        "Parameter": row.get("Standard_Name"),
+                        "Value": row.get("Value"),
+                        "Unit": row.get("Unit"),
+                        "Reference_Range": reference_range,
+                        "Classification": classification
+                    }
+                    try:
+                        explanation = explain_patient_result(patient_result, chunks)
+                        row["explanation"] = {
+                            "status": "generated",
+                            "text": explanation,
+                            "message": None
+                        }
+                    except Exception:
+                        row["explanation"] = {
+                            "status": "unavailable",
+                            "text": None,
+                            "message": "The automatic explanation could not be generated. Check that Ollama is running and the configured model is available."
+                        }
+                elif not chunks:
+                    row["explanation"]["message"] = "No relevant knowledge was retrieved, so an explanation was not generated."
+                else:
+                    row["explanation"]["message"] = "An explanation was not generated because no applicable classification is available."
             else:
                 row["educational_context"] = {
                     "status": "not_available",
                     "items": [],
                     "message": "Retrieval skipped because the parameter was not confidently matched."
                 }
+                row["explanation"]["message"] = "Explanation skipped because the parameter was not confidently matched."
+
             results.append(row)
 
         return {
