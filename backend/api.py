@@ -1,0 +1,145 @@
+import os
+import tempfile
+
+import pandas as pd
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+
+from backend.pdf_processing.extract_text import extract_pdf_text
+from backend.pdf_processing.extract_parameters import extract_cbc_parameters
+from backend.parameter_matching.matching_engine import match_parameter
+from backend.parameter_matching.exact_matching import load_alias_dictionary
+from backend.parameter_matching.unit_matching import load_unit_dictionary
+from backend.reference_classification.classification_engine import classify_report_results
+
+app = FastAPI(title="LabWise CBC Report API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+MAX_FILE_SIZE = 10 * 1024 * 1024
+
+
+@app.get("/health")
+def health_check():
+    return {"status": "ok", "message": "LabWise API is running"}
+
+
+@app.post("/api/analyze")
+async def analyze_report(
+    file: UploadFile = File(...),
+    patient_age: int = Form(...),
+    sex: str = Form(...),
+    lab_name: str = Form(""),
+):
+    if not file.filename or not file.filename.lower().endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Please upload a PDF file.")
+
+    if patient_age < 0 or patient_age > 120:
+        raise HTTPException(status_code=400, detail="Enter a valid patient age.")
+
+    if sex not in ["Male", "Female"]:
+        raise HTTPException(
+            status_code=400,
+            detail="Select Male or Female so applicable reference ranges can be checked.",
+        )
+
+    content = await file.read()
+    if len(content) > MAX_FILE_SIZE:
+        raise HTTPException(status_code=413, detail="PDF must be 10 MB or smaller.")
+
+    if not content.startswith(b"%PDF"):
+        raise HTTPException(status_code=400, detail="The uploaded file is not a valid PDF.")
+
+    temp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as temp_file:
+            temp_file.write(content)
+            temp_path = temp_file.name
+
+        extracted_text = extract_pdf_text(temp_path)
+        if not extracted_text.strip():
+            raise HTTPException(
+                status_code=422,
+                detail="No selectable text was found. Scanned PDFs need OCR support, which is not enabled yet.",
+            )
+
+        extracted_df = extract_cbc_parameters(extracted_text)
+        if extracted_df.empty:
+            raise HTTPException(
+                status_code=422,
+                detail="No CBC parameters were recognized in this PDF layout.",
+            )
+
+        alias_df = load_alias_dictionary()
+        unit_df = load_unit_dictionary()
+
+        matching_results = []
+        for _, row in extracted_df.iterrows():
+            matching_results.append(
+                match_parameter(row["Parameter"], row["Unit"], alias_df, unit_df)
+            )
+
+        matching_df = pd.DataFrame(matching_results)
+        combined_df = pd.concat(
+            [extracted_df.reset_index(drop=True), matching_df], axis=1
+        )
+
+        report_results = []
+        accepted_indices = []
+        for index, row in combined_df.iterrows():
+            if row["Final_Status"] == "Accepted":
+                report_results.append({
+                    "Standard_Name": row["Standard_Name"],
+                    "Value": row["Value"],
+                    "Unit": row["Unit"],
+                })
+                accepted_indices.append(index)
+
+        if report_results:
+            classified = classify_report_results(
+                report_results,
+                sex=sex,
+                age=patient_age,
+                lab_name=lab_name.strip() or None,
+            )
+            classification_df = pd.DataFrame(classified, index=accepted_indices)
+            for column in [
+                "Lower_Limit", "Upper_Limit", "Reference_Source",
+                "Reference_ID", "Selection_Status", "Classification"
+            ]:
+                combined_df[column] = None
+                if column in classification_df.columns:
+                    combined_df.loc[classification_df.index, column] = classification_df[column]
+        else:
+            for column in [
+                "Lower_Limit", "Upper_Limit", "Reference_Source",
+                "Reference_ID", "Selection_Status", "Classification"
+            ]:
+                combined_df[column] = None
+
+        combined_df = combined_df.astype(object).where(pd.notna(combined_df), None)
+        results = combined_df.to_dict(orient="records")
+
+        return {
+            "filename": file.filename,
+            "total_extracted": len(results),
+            "results": results,
+            "notice": "Educational information only. This output is not a diagnosis. Missing report values are not imputed.",
+        }
+
+    except HTTPException:
+        raise
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Could not process this report: {str(error)}",
+        )
+    finally:
+        if temp_path and os.path.exists(temp_path):
+            os.remove(temp_path)
