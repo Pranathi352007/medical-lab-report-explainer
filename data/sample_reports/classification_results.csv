@@ -1,0 +1,16 @@
+Parameter,Value,Unit,Input_Parameter,Standard_Name,Score,Matching_Method,Unit_Status,Final_Status,Lower_Limit,Upper_Limit,Reference_Source,Reference_ID,Selection_Status,Classification
+Hemoglobin,11.2,g/dL,Hemoglobin,Hemoglobin,100,Exact,Compatible,Accepted,12.0,16.5,Benchmark A,A02,Selected - Adult Applicability Assumption,Low
+RBC,4.5,million/µL,RBC,RBC,100,Exact,Compatible,Accepted,3.8,5.8,Benchmark A,A18,Selected - Adult Applicability Assumption,Normal
+HCT,36.0,%,HCT,Hematocrit,100,Exact,Compatible,Accepted,37.0,47.0,Benchmark A,A20,Selected - Adult Applicability Assumption,Low
+MCV,80.0,fL,MCV,MCV,100,Exact,Compatible,Accepted,76.0,94.0,Benchmark A,A21,Selected - Adult Applicability Assumption,Normal
+MCH,24.9,pg,MCH,MCH,100,Exact,Compatible,Accepted,27.0,32.0,Benchmark A,A22,Selected - Adult Applicability Assumption,Low
+MCHC,31.0,g/dL,MCHC,MCHC,100,Exact,Compatible,Accepted,29.0,34.0,Benchmark A,A23,Selected - Adult Applicability Assumption,Normal
+RDW-CV,14.2,%,RDW-CV,RDW-CV,100,Exact,Compatible,Accepted,10.0,16.0,Benchmark A,A24,Selected - Adult Applicability Assumption,Normal
+WBC,7500.0,/µL,WBC,WBC,100,Exact,Compatible,Accepted,4000.0,11000.0,Benchmark A,A05,Selected - Adult Applicability Assumption,Normal
+Neutrophils,60.0,%,Neutrophils,Neutrophils,100,Exact,Compatible,Accepted,40.0,75.0,Benchmark A,A09,Selected - Adult Applicability Assumption,Normal
+Lymphocytes,30.0,%,Lymphocytes,Lymphocytes,100,Exact,Compatible,Accepted,20.0,45.0,Benchmark A,A11,Selected - Adult Applicability Assumption,Normal
+Monocytes,6.0,%,Monocytes,Monocytes,100,Exact,Compatible,Accepted,2.0,8.0,Benchmark A,A13,Selected - Adult Applicability Assumption,Normal
+Eosinophils,3.0,%,Eosinophils,Eosinophils,100,Exact,Compatible,Accepted,1.0,6.0,Benchmark A,A14,Selected - Adult Applicability Assumption,Normal
+Basophils,1.0,%,Basophils,Basophils,100,Exact,Compatible,Accepted,0.0,1.0,Benchmark A,A15,Selected - Adult Applicability Assumption,Normal
+Platelet Count,250000.0,/µL,Platelet Count,Platelet Count,100,Exact,Compatible,Accepted,150000.0,400000.0,Benchmark A,A26,Selected - Adult Applicability Assumption,Normal
+MPV,9.5,fL,MPV,MPV,100,Exact,Compatible,Accepted,7.0,11.0,Benchmark A,A27,Selected - Adult Applicability Assumption,Normal

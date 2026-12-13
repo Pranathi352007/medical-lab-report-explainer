@@ -1,0 +1,26 @@
+
+SOURCE: MedlinePlus
+TOPIC: Complete Blood Count (CBC)
+
+A Complete Blood Count (CBC) is a blood test that measures different parts and features of blood.
+
+The main components measured in a CBC include:
+
+1. Red Blood Cells (RBC)
+2. White Blood Cells (WBC)
+3. Hemoglobin (Hb)
+4. Hematocrit (HCT)
+5. Platelets
+6. Red blood cell indices such as MCV, MCH and MCHC
+
+Red blood cells carry oxygen throughout the body.
+
+White blood cells help the body fight infections.
+
+Hemoglobin is a protein in red blood cells that carries oxygen.
+
+Hematocrit measures the proportion of blood volume occupied by red blood cells.
+
+Platelets help blood clot and prevent excessive bleeding.
+
+CBC results should be interpreted in the context of the person's medical history and other clinical information.

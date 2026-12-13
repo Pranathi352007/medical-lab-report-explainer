@@ -1,0 +1,12 @@
+
+SOURCE: MedlinePlus (source verification pending)
+
+PARAMETER: Hemoglobin (Hb)
+
+Hemoglobin is a protein found in red blood cells. Its main function is to carry oxygen from the lungs to the rest of the body.
+
+A hemoglobin test measures the amount of hemoglobin in the blood.
+
+Hemoglobin is one of the important measurements included in a Complete Blood Count (CBC).
+
+The hemoglobin result is generally reported in grams per deciliter (g/dL).

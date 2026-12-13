@@ -1,0 +1,192 @@
+Parameter,Value,Unit,Input_Parameter,Standard_Name,Score,Matching_Method,Unit_Status,Final_Status,Lower_Limit,Upper_Limit,Reference_Source,Reference_ID,Selection_Status,Classification,Medical_Explanation
+Hemoglobin,11.2,g/dL,Hemoglobin,Hemoglobin,100,Exact,Compatible,Accepted,12.0,16.5,Benchmark A,A02,Selected - Adult Applicability Assumption,Low,"Parameter:
+Hemoglobin (Hb)
+Patient Value: 11.2
+Reference Range: 12.0 - 16.5 g/dL
+Classification: Low
+
+What does this parameter measure?
+Hemoglobin measures the amount of protein found in red blood cells that carries oxygen from the lungs to the rest of the body.
+
+Important Note:
+This is a measurement of oxygen-carrying capacity, which is the main function of hemoglobin."
+RBC,4.5,million/µL,RBC,RBC,100,Exact,Compatible,Accepted,3.8,5.8,Benchmark A,A18,Selected - Adult Applicability Assumption,Normal,"Parameter: Red Blood Cell Count (RBC)
+Patient Value: 4.5
+Reference Range: 3.8 - 5.8 million/µL
+Classification: Normal
+
+What does this parameter measure? This parameter measures the number of red blood cells in a given volume of blood.
+
+Explain the result: The RBC count is within the normal range, which means it is between 3.8 and 5.8 million cells per microliter of blood."
+HCT,36.0,%,HCT,Hematocrit,100,Exact,Compatible,Accepted,37.0,47.0,Benchmark A,A20,Selected - Adult Applicability Assumption,Low,"Parameter: Hematocrit
+Patient Value: 36.0
+Reference Range: 37.0 - 47.0 %
+Classification: Low
+
+Hematocrit measures the percentage of blood volume occupied by red blood cells. It is also known as packed cell volume (PCV).
+
+This parameter shows the proportion of blood volume occupied by red blood cells. In simple terms, it measures how much of the blood is filled with red blood cells.
+
+Important Note: The result is below the selected reference range, which means that the patient's hematocrit is lower than the normal range."
+MCV,80.0,fL,MCV,MCV,100,Exact,Compatible,Accepted,76.0,94.0,Benchmark A,A21,Selected - Adult Applicability Assumption,Normal,"Parameter:
+MCV (Mean Corpuscular Volume)
+Patient Value:
+80.0
+Reference Range:
+76.0 - 94.0 fL
+Classification: Normal
+
+What does this parameter measure?
+MCV measures the average size or volume of red blood cells.
+
+Explain the result:
+The patient's MCV is 80.0 fL, which means the average size of red blood cells in their blood is 80 micrometres. This is within the normal range of 76.0 - 94.0 fL.
+
+Important Note:
+This result is based on the patient's medical information, specifically in the file ""other_cbc_parameters.txt""."
+MCH,24.9,pg,MCH,MCH,100,Exact,Compatible,Accepted,27.0,32.0,Benchmark A,A22,Selected - Adult Applicability Assumption,Low,"Patient Result:
+{'Parameter': 'MCH', 'Value': 24.9, 'Unit': 'pg', 'Reference_Range': '27.0 - 32.0 pg', 'Classification': 'Low'}
+
+Retrieved Medical Information:
+Source: other_cbc_parameters.txt
+Information: MCV (Mean Corpuscular Volume)
+
+Mean Corpuscular Volume (MCV) measures the average size or volume of red blood cells.
+
+Explanation:
+The MCV measures the average size of the red blood cells in a blood sample. In this case, the average size of the red blood cells is 24.9 fL.
+
+Important Note:
+This is below the reference range of 27.0 - 32.0 pg."
+MCHC,31.0,g/dL,MCHC,MCHC,100,Exact,Compatible,Accepted,29.0,34.0,Benchmark A,A23,Selected - Adult Applicability Assumption,Normal,"Parameter: Mean Corpuscular Hemoglobin Concentration (MCHC)
+Patient Value: 31.0
+Reference Range: 29.0 - 34.0 g/dL
+Classification: Normal
+
+What does this parameter measure? 
+MCHC measures the average concentration of hemoglobin in red blood cells.
+
+Explanation: 
+This measure helps identify whether the blood is healthy or not. Hemoglobin is a protein in red blood cells that carries oxygen to different parts of the body. The average concentration of hemoglobin in red blood cells is usually between 29.0 and 34.0 g/dL.
+
+Important Note: 
+The classification is Normal, indicating that the patient's red blood cells are within the normal range."
+RDW-CV,14.2,%,RDW-CV,RDW-CV,100,Exact,Compatible,Accepted,10.0,16.0,Benchmark A,A24,Selected - Adult Applicability Assumption,Normal,"Here is the explanation of the supplied CBC result:
+
+**Parameter:** Hematocrit (HCT)
+**Patient Value:** 5.00%
+**Reference Range:** 0.40 - 1.00%
+**Classification:** Normal
+
+What does this parameter measure? 
+Hematocrit measures the percentage of blood volume occupied by red blood cells.
+
+**Important Note:**
+The classification of Hematocrit is Normal, which means that the percentage of red blood cells in the blood is within the normal range."
+WBC,7500.0,/µL,WBC,WBC,100,Exact,Compatible,Accepted,4000.0,11000.0,Benchmark A,A05,Selected - Adult Applicability Assumption,Normal,"Parameter:
+Patient Value:
+Reference Range:
+Classification:
+
+What does this parameter measure?
+The White Blood Cell Count (WBC) measures the number of white blood cells in the blood.
+
+Explain the result:
+The patient's WBC count is 7500.0, which is higher than the normal range of 4000.0 - 11000.0 /µL.
+
+Important Note:
+
+Note: The patient's WBC count is above the normal range."
+Neutrophils,60.0,%,Neutrophils,Neutrophils,100,Exact,Compatible,Accepted,40.0,75.0,Benchmark A,A09,Selected - Adult Applicability Assumption,Normal,"Here's the explanation of the CBC result:
+
+**Parameter:** White Blood Cell Count (WBC)
+
+**Patient Value:** 60.0
+**Reference Range:** 40.0 - 75.0%
+**Classification:** Normal
+
+**What does this parameter measure?** The white blood cell count measures the number of white blood cells (leukocytes) in the blood.
+
+**Explain the result:** The patient's white blood cell count is 60.0, which is within the normal range of 40.0 to 75.0%. This means that the patient has a healthy number of white blood cells.
+
+**Important Note:** This result does not indicate any infection or disease. The patient's white blood cell count is simply within a normal range."
+Lymphocytes,30.0,%,Lymphocytes,Lymphocytes,100,Exact,Compatible,Accepted,20.0,45.0,Benchmark A,A11,Selected - Adult Applicability Assumption,Normal,"Parameter:
+Patient Value: 30.0
+Reference Range: 20.0 - 45.0%
+Classification: Normal
+
+What does this parameter measure?
+This parameter measures the number of white blood cells in the blood, specifically lymphocytes.
+
+Explain the result:
+The patient's white blood cell count is 30.0, which is within the normal range of 20.0 to 45.0%. This means that the patient has a normal number of white blood cells.
+
+Important Note:
+Note that the classification of normal is based on the provided reference range of 20.0 - 45.0%. The result of 30.0 falls within this range, indicating that the patient's white blood cell count is normal."
+Monocytes,6.0,%,Monocytes,Monocytes,100,Exact,Compatible,Accepted,2.0,8.0,Benchmark A,A13,Selected - Adult Applicability Assumption,Normal,"Parameter:
+Patient Value: 6.0
+Reference Range: 2.0 - 8.0%
+
+Classification:
+Normal
+
+What does this parameter measure?
+The patient's white blood cell count (WBC) measures the number of white blood cells in their blood.
+
+Explain the result:
+The patient's WBC count is 6.0%, which is within the normal range of 2.0 to 8.0%. This means that the patient's body is having enough white blood cells to fight off any infections or foreign substances.
+
+Important Note:
+This result is below the selected reference range of 2.0 to 8.0%."
+Eosinophils,3.0,%,Eosinophils,Eosinophils,100,Exact,Compatible,Accepted,1.0,6.0,Benchmark A,A14,Selected - Adult Applicability Assumption,Normal,"Parameter:
+Patient Value: 3.0
+Reference Range: 1.0 - 6.0 %
+Classification: Normal
+
+What does this parameter measure?
+This parameter measures the number of Eosinophils in the blood.
+
+Explain the result:
+The patient has 3.0 Eosinophils in their blood. According to the medical educational content, normal values range from 1.0 to 6.0%. So, the patient's value falls within the normal range.
+
+Important Note:
+Since the Classification is Normal, there is no need to worry about the patient's condition."
+Basophils,1.0,%,Basophils,Basophils,100,Exact,Compatible,Accepted,0.0,1.0,Benchmark A,A15,Selected - Adult Applicability Assumption,Normal,"Parameter:
+Basophils
+Patient Value: 1.0
+Reference Range: 0.0 - 1.0 %
+Classification: Normal
+
+What does this parameter measure?
+Basophils are a type of white blood cell. They help fight infections and protect against foreign substances.
+
+Explanation:
+The patient has a count of 1.0 basophils, which is within the normal range. This means the patient's body is not fighting any infections or diseases."
+Platelet Count,250000.0,/µL,Platelet Count,Platelet Count,100,Exact,Compatible,Accepted,150000.0,400000.0,Benchmark A,A26,Selected - Adult Applicability Assumption,Normal,"Parameter:
+Patient Value: 250000.0
+Reference Range: 150000.0 - 400000.0 /µL
+Classification: Normal
+
+What does this parameter measure?
+The parameter measures the number of platelets in a given volume of blood.
+
+Explanation:
+The platelet count measures the number of platelets in a given volume of blood. Platelets are small blood cell fragments that play an important role in blood clotting.
+
+Important Note:
+The platelet count is commonly reported as platelets per microliter (platelets/µL) or per cubic millimeter (platelets/mm³)."
+MPV,9.5,fL,MPV,MPV,100,Exact,Compatible,Accepted,7.0,11.0,Benchmark A,A27,Selected - Adult Applicability Assumption,Normal,"Parameter:
+MPV
+Patient Value: 9.5
+Reference Range: 7.0 - 11.0 fL
+Classification: Normal
+
+What does this parameter measure?
+MPV measures the average size of platelets.
+
+Explain the result:
+The result of MPV is within the selected reference range (7.0 - 11.0 fL), indicating that the average size of platelets is normal.
+
+Important Note:
+
+This parameter measures the average size of platelets, which is an important factor in determining the blood's ability to clot. A normal MPV helps to ensure that the blood can form clots effectively."

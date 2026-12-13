@@ -1,0 +1,52 @@
+Standard_Name,Alias,Alias_Source,Verification_Status,Normalized_Alias
+Hemoglobin,Hemoglobin,Standard name,Verified,hemoglobin
+Hemoglobin,Hb,Benchmark B,Verified,hb
+Hemoglobin,Hb_g_dL,Dataset column,Verified,hbgdl
+RBC,RBC,Benchmark B,Verified,rbc
+RBC,RBC count,Benchmark A,Verified,rbccount
+RBC,RBC_10e6_uL,Dataset column,Verified,rbc10e6ul
+Hematocrit,Hematocrit,Standard name,Verified,hematocrit
+Hematocrit,HCT,Benchmark B,Verified,hct
+Hematocrit,HCT/PCV,Benchmark A,Verified,hctpcv
+Hematocrit,HCT_pct,Dataset column,Verified,hctpct
+MCV,MCV,Benchmark A and B,Verified,mcv
+MCV,MCV_fL,Dataset column,Verified,mcvfl
+MCH,MCH,Benchmark A and B,Verified,mch
+MCH,MCH_pg,Dataset column,Verified,mchpg
+MCHC,MCHC,Benchmark A and B,Verified,mchc
+MCHC,MCHC_g_dL,Dataset column,Verified,mchcgdl
+RDW-CV,RDW-CV,Benchmark A and B,Verified,rdwcv
+RDW-CV,RDW_CV_pct,Dataset column,Verified,rdwcvpct
+RDW-SD,RDW-SD,Benchmark A and B,Verified,rdwsd
+RDW-SD,RDW_SD_fL,Dataset column,Verified,rdwsdfl
+WBC,WBC,Benchmark B,Verified,wbc
+WBC,Total WBC count,Benchmark A,Verified,totalwbccount
+WBC,WBC_per_cumm,Dataset column,Verified,wbcpercumm
+Neutrophils,Neutrophils,Benchmark A and B,Verified,neutrophils
+Neutrophils,Neut_pct,Dataset column,Verified,neutpct
+Lymphocytes,Lymphocytes,Benchmark A and B,Verified,lymphocytes
+Lymphocytes,Lymph_pct,Dataset column,Verified,lymphpct
+Monocytes,Monocytes,Benchmark A and B,Verified,monocytes
+Monocytes,Mono_pct,Dataset column,Verified,monopct
+Eosinophils,Eosinophils,Benchmark A and B,Verified,eosinophils
+Eosinophils,Eos_pct,Dataset column,Verified,eospct
+Basophils,Basophils,Benchmark A and B,Verified,basophils
+Basophils,Baso_pct,Dataset column,Verified,basopct
+Platelet Count,PLT,Benchmark B,Verified,plt
+Platelet Count,Platelet count,Benchmark A,Verified,plateletcount
+Platelet Count,PLT_per_cumm,Dataset column,Verified,pltpercumm
+MPV,MPV,Benchmark A and B,Verified,mpv
+MPV,MPV_fL,Dataset column,Verified,mpvfl
+Plateletcrit,PCT,Benchmark B,Verified,pct
+Plateletcrit,Plateletcrit (PCT),Benchmark A,Verified,plateletcritpct
+Plateletcrit,PCT_pct,Dataset column,Verified,pctpct
+P-LCR,P-LCR,Benchmark A and B,Verified,plcr
+P-LCR,P_LCR_pct,Dataset column,Verified,plcrpct
+PDW-CV,PDW-CV,Benchmark A,Verified,pdwcv
+PDW-CV,PDW_pct,Dataset column,Verified,pdwpct
+PDW-SD,PDW-SD,Benchmark A,Verified,pdwsd
+PDW-SD,PDW_fL,Dataset column,Verified,pdwfl
+ESR,ESR (Westergren),Benchmark A,Verified,esrwestergren
+ESR,ESR_mm_hr,Dataset column,Verified,esrmmhr
+Absolute Eosinophils,Total circulating eosinophils,Benchmark A,Verified,totalcirculatingeosinophils
+Absolute Eosinophils,Eos_abs_per_cumm,Dataset column,Verified,eosabspercumm

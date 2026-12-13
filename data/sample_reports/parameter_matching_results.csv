@@ -1,0 +1,16 @@
+Input_Parameter,Standard_Name,Score,Matching_Method,Unit_Status,Final_Status,Extracted_Value,Original_Unit
+Hemoglobin,Hemoglobin,100,Exact,Compatible,Accepted,11.2,g/dL
+RBC,RBC,100,Exact,Compatible,Accepted,4.5,million/µL
+HCT,Hematocrit,100,Exact,Compatible,Accepted,36.0,%
+MCV,MCV,100,Exact,Compatible,Accepted,80.0,fL
+MCH,MCH,100,Exact,Compatible,Accepted,24.9,pg
+MCHC,MCHC,100,Exact,Compatible,Accepted,31.0,g/dL
+RDW-CV,RDW-CV,100,Exact,Compatible,Accepted,14.2,%
+WBC,WBC,100,Exact,Compatible,Accepted,7500.0,/µL
+Neutrophils,Neutrophils,100,Exact,Compatible,Accepted,60.0,%
+Lymphocytes,Lymphocytes,100,Exact,Compatible,Accepted,30.0,%
+Monocytes,Monocytes,100,Exact,Compatible,Accepted,6.0,%
+Eosinophils,Eosinophils,100,Exact,Compatible,Accepted,3.0,%
+Basophils,Basophils,100,Exact,Compatible,Accepted,1.0,%
+Platelet Count,Platelet Count,100,Exact,Compatible,Accepted,250000.0,/µL
+MPV,MPV,100,Exact,Compatible,Accepted,9.5,fL

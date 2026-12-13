@@ -1,0 +1,24 @@
+
+SOURCE: Medical educational content (source verification pending)
+
+PARAMETER: White Blood Cell Count (WBC)
+
+White blood cells are also called leukocytes.
+
+Their main function is to help the body fight infections and protect against foreign substances.
+
+A WBC count measures the number of white blood cells in a given volume of blood.
+
+A Complete Blood Count (CBC) includes the total white blood cell count.
+
+The WBC differential measures the different types of white blood cells.
+
+The main types of white blood cells include:
+
+1. Neutrophils
+2. Lymphocytes
+3. Monocytes
+4. Eosinophils
+5. Basophils
+
+The WBC count is commonly reported as cells per microliter (cells/µL) or cells per cubic millimeter (cells/mm³).

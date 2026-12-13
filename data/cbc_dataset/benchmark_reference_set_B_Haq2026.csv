@@ -1,0 +1,23 @@
+Parameter,Unit_in_dataset,Sex_Group,Lower_Limit,Upper_Limit,N,Sex_Specific_Adopted,Original_Unit_in_Paper,Note
+RBC,million/uL,Male,4.43,6.05,541,Yes,10^4/uL (443-605),Paper uses sex-specific RI
+RBC,million/uL,Female,3.88,5.24,668,Yes,10^4/uL (388-524),Paper uses sex-specific RI
+Hb,g/dL,Male,12.1,16.7,558,Yes,g/dL,Paper uses sex-specific RI
+Hb,g/dL,Female,10.2,14.4,693,Yes,g/dL,Paper uses sex-specific RI
+HCT,%,Male,38.4,50.6,542,Yes,%,Ht in paper; sex-specific RI
+HCT,%,Female,33.6,44.1,669,Yes,%,Ht in paper; sex-specific RI
+MCHC,g/dL,Male,30.9,34.9,563,Yes,g/dL,Paper uses sex-specific RI
+MCHC,g/dL,Female,29.9,33.9,694,Yes,g/dL,Paper uses sex-specific RI
+MCV,fL,All,75.4,93.9,1228,No,fL,
+MCH,pg,All,23.4,30.6,1265,No,pg,
+RDW-SD,fL,All,35.5,44.6,1226,No,fL,
+RDW-CV,%,All,11.7,15.0,1265,No,% (table header says fL; typo),
+WBC,per cumm,All,4930.0,11800.0,1272,No,k/uL (4.93-11.8),Converted x1000
+Neutrophils,%,All,40.4,73.7,1271,No,%,
+Lymphocytes,%,All,21.5,48.6,1228,No,%,
+Monocytes,%,All,1.95,4.97,1224,No,%,
+Eosinophils,%,All,1.12,13.7,1215,No,%,
+Basophils,%,All,0.02,0.34,1227,No,%,
+PLT,per cumm,All,103000.0,438000.0,1284,No,k/uL (103-438),Converted x1000
+MPV,fL,All,9.23,13.4,1197,No,fL,
+P-LCR,%,All,17.2,51.7,1199,No,%,
+PCT,%,All,0.16,0.44,1198,No,%,

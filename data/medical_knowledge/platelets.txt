@@ -1,0 +1,21 @@
+
+SOURCE: Medical educational content (source verification pending)
+
+PARAMETER: Platelet Count (PLT)
+
+Platelets are small blood cell fragments that play an important role in blood clotting.
+
+They help stop bleeding by gathering at the site of an injured blood vessel and forming a platelet plug.
+
+A platelet count measures the number of platelets in a given volume of blood.
+
+Platelet count is one of the measurements included in a Complete Blood Count (CBC).
+
+The result is commonly reported as platelets per microliter (platelets/µL) or per cubic millimeter (platelets/mm³).
+
+Other platelet-related parameters include:
+
+1. Mean Platelet Volume (MPV)
+2. Platelet Distribution Width (PDW)
+3. Plateletcrit (PCT)
+4. Platelet Large Cell Ratio (P-LCR)

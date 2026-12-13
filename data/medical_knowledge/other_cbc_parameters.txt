@@ -1,0 +1,56 @@
+
+SOURCE: Medical educational content (source verification pending)
+
+PARAMETER: Other CBC Parameters
+
+1. Hematocrit (HCT)
+
+Hematocrit measures the percentage of blood volume occupied by red blood cells.
+
+It is also known as packed cell volume (PCV).
+
+2. Mean Corpuscular Volume (MCV)
+
+MCV measures the average size or volume of red blood cells.
+
+It is commonly reported in femtoliters (fL).
+
+3. Mean Corpuscular Hemoglobin (MCH)
+
+MCH measures the average amount of hemoglobin present in a single red blood cell.
+
+It is commonly reported in picograms (pg).
+
+4. Mean Corpuscular Hemoglobin Concentration (MCHC)
+
+MCHC measures the average concentration of hemoglobin in red blood cells.
+
+It is commonly reported in grams per deciliter (g/dL).
+
+5. Red Cell Distribution Width (RDW)
+
+RDW describes the variation in the size of red blood cells.
+
+RDW-CV and RDW-SD are two ways of reporting red blood cell size variation.
+
+6. Mean Platelet Volume (MPV)
+
+MPV measures the average size of platelets.
+
+It is commonly reported in femtoliters (fL).
+
+7. Platelet Distribution Width (PDW)
+
+PDW describes the variation in platelet size.
+
+8. Plateletcrit (PCT)
+
+PCT represents the proportion of blood volume occupied by platelets.
+
+9. Platelet Large Cell Ratio (P-LCR)
+
+P-LCR represents the percentage of larger platelets among the total platelet population.
+
+10. Erythrocyte Sedimentation Rate (ESR)
+
+ESR measures how quickly red blood cells settle at the bottom of a test tube over a specified period.

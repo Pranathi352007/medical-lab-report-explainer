@@ -1,0 +1,128 @@
+Lab_Name_Final,Reports,Male_low,Male_high,Female_low,Female_high,Unit_printed,Confidence,Notes
+Fair Health Diagnostic Center,401,13.0,17.0,12.0,16.5,g/dl,high,Printed 'M: 13-17 g/dl. F & Child: 12.0-16.5 g/dl'; same in all 8 images (screenshot variants truncated but identical start)
+Dhaka Central International Medical College & Hospital,299,13.0,17.0,12.0,15.0,g/dL,high,"Printed as mean±SD 'Adult: M:15±2, F:13.5±1.5' converted to low-high; same in all 6 images"
+NITOR,129,13.0,18.0,11.5,16.5,gm/dL,high,"Printed 'Male: 13.0-18.0 gm/dL, Female: 11.5-16.5 gm/dL' (Normal Range (Adult)); same in all 7 images"
+Ibn Sina,30,13.0,17.0,12.0,15.0,g/dl,high,"Printed as mean±SD 'Adult: Men: 15.0±2.0, Women: 13.5±1.5' converted to low-high; same in all 5 images"
+Popular Diagnostic Centre,27,13.0,17.0,12.0,15.0,g/dL,medium,"Multiple report formats (branches). Sex-specific format: male 13.00-17.00 (IMG_0037, IMG_0112), female 12.00-15.00 (IMG_0020, IMG_0606). Other variants on female reports: 11.20-15.70 (IMG_0029, IMG_0376); 13.00-17.00 (IMG_0380); 13.70-17.50 (IMG_0378)"
+"Shaheed Syed Nazrul Islam Medical College Hospital, Kishoreganj",5,13.0,17.0,12.0,16.0,g/dL,medium,"Two different ranges: IMG_0115 'Male: 13-17, Female: 12-16 g/dL'; IMG_0118 'Male: 13.0-18.0, Female: 11.5-16.5 g/dL'"
+"Labaid Ltd. (Diagnostics), Mirpur",5,13.5,18.0,11.5,15.5,g/dL,high,"Printed 'F 11.5-15.5, M 13.5-18.0 g/dL'; same in 4 images (IMG_0269 Hb row not located by OCR, not viewed)"
+"Shaheed Suhrawardy Medical College Hospital, Dhaka",4,13.0,17.0,12.0,16.0,g/dL,high,"Printed 'Male: 13-17, Female: 12-16 g/dL' (Normal Range (Adult)); same in both"
+CKD & Urology Hospital,3,13.0,18.0,11.5,16.5,gm/dl,high,Printed 'M:13-18 gm/dl. F:11.5-16.5 gm/dl.'; same in both
+Bangladesh Specialized Hospital PLC,3,13.0,17.0,11.5,15.0,g/dl,high,"Printed 'M: 13-17 g/dl, F: 11.5-15 g/dl'; same in both"
+Marks Medical College Hospital and Dental Unit,3,13.0,17.0,11.5,16.5,g/dL,high,Printed 'Adult:M: 13-17; F: 11.5-16.5'; same in all 3 (all male reports)
+Konabari Popular Hospital,3,12.5,17.0,11.0,15.0,g/dl,high,"Printed 'M: 12.5-17.0, F&Child: 11.0-15.0 g/dl'; same in both (both female reports)"
+Delta Hospital Limited,2,13.0,17.0,12.0,15.0,g/dL,high,"Printed as mean±SD 'Adult: Men: 15.0±2.0, Women: 13.5±1.5' converted to low-high; same in both (both male reports)"
+Bangladesh Medical University,2,13.0,17.0,12.2,14.8,gm/dl,high,"Printed as mean±SD 'Male: 15 ± 2 gm/dl, Female: 13.5 ± 1.3 gm/dl' converted to low-high; same in both"
+Medinova Medical Services Ltd.,2,13.0,17.0,12.0,15.0,gm/dL,high,Printed 'Male: 13-17 gm/dL. Female & Child: 12-15 gm/dL'; same in both (both female reports)
+Eastern Care Diagnostic Lab,2,13.0,18.0,12.0,16.0,g/dL,high,"Printed 'Male: 13-18, Female: 12-16 g/dL'; same in both (both male reports)"
+Islami Bank Hospital,2,13.0,17.0,12.0,15.0,g/dL,high,"Printed as mean±SD 'Adults: Men: 15.0 ± 2.0, Women: 13.5 ± 1.5' converted to low-high; same in both (both male reports)"
+"SMC Diagnostic & Consultation Centre, Dhaka",2,13.0,18.0,11.5,16.5,g/dl,high,"Printed 'M: 13-18, F: 11.5-16.5 g/dl'; same in both (both female reports)"
+GLOBAL SPECIALIZED HOSPITAL,2,13.0,17.0,12.0,16.0,g/dl,high,Printed 'M: 13-17 g/dl. F & Child: 12.0-16.0 g/dl'; same in both (both female reports)
+Remicon Health Services Ltd.,2,13.0,18.0,11.5,16.5,g/dL,high,"Printed 'M: 13 - 18, F: 11.5 - 16.5 g/dL'; same in both (both female reports)"
+Kidney Foundation Hospital & Research Institute,2,12.0,17.0,11.5,15.5,g/dL,high,"Printed 'Male: 12-17, Female: 11.5-15.5 g/dL'; same in both (both female reports)"
+NRS (Pvt.) Hospital,2,12.0,16.0,10.0,14.0,g/dl,high,"Printed 'M:12-16, F:10-14.0 g/dl'; same in both"
+Kurmitola General Hospital,2,12.0,16.0,12.0,16.0,g/dL,medium,unisex; single unlabelled range '(12-16)' on both reports (both male); unit from result column
+The Healthcare Laboratory Ltd.,2,13.0,18.0,11.5,16.5,g/dl,medium,"Two different ranges: IMG_0899 'M: 13-18 gm/dl, F:11.5-16.5 gm/dl'; IMG_0890 'M: 13-17 g/dl. F & Child: 12.0-16.5 g/dl' (different report template; IMG_0890 'Ref. By: NITOR')"
+ABUL HOSSAIN HOSPITAL,1,13.0,18.0,,,g/dl,medium,"Only 1 report (male); printed 'Male: 13.0-18.0 g/dl' only, female range not printed"
+Armed Forces Institute of Pathology,1,13.0,17.0,12.0,15.0,g/dL,high,Only 1 report; printed 'M: 13.0-17.0; F: 12.0-15.0' (Normal Range (Adult))
+"Star Line Specialized Hospital, Feni",1,,,12.0,16.0,g/dL,medium,"Only 1 report (female); printed 'Adult Female: 12.0-16.0' only, male range not printed"
+M.R.Bangur Super Speciality Hospital,1,,,,,,low,Only 1 report; Hb row has no printed reference range (blank)
+Medicare Diabetic & Diagnostic Centre,1,13.0,17.0,12.0,16.5,g/dl,high,Only 1 report; printed 'M: 13-17 g/dl. F & Child: 12.0-16.5 g/dl'
+"Labaid Ltd. (Diagnostics), Sylhet",1,13.0,18.0,11.5,15.5,g/dL,high,"Only 1 report; printed 'F 11.5 - 15.5, M: 13 - 18'"
+"Labaid Ltd. (Diagnostics), Dhanmondi",1,13.0,17.0,13.0,17.0,g/dL,medium,"unisex; only 1 report (male); single unlabelled range '13.0 - 17.0', may be a male-specific range printed per patient sex"
+SOUTHBENGAL DIAGNOSTIC CENTER,1,12.0,16.0,10.0,14.0,g/dl,high,"Only 1 report; printed 'M:12-16, F:10-14.0 g/dl'"
+"Health Line Diagnostic Center, Sreemangal",1,12.0,18.0,11.5,16.5,g/dl,high,"Only 1 report; printed 'M:12.0-18.0, F:11.5-16.5 g/dl'"
+PRAGATI HOSPITAL & DIAGNOSTIC CENTRE,1,13.0,17.0,12.0,16.5,g/dl,high,Only 1 report; printed 'M: 13-17 g/dl. F & Child: 12.0-16.5 g/dl'
+SMMAMCH (Department of Clinical Pathology),1,13.0,17.0,12.0,16.0,g/dl,high,"Only 1 report; printed 'M: 13 - 17, F: 12 - 16 g/dl'"
+"Lab One Diagnostic Centre, Mymensingh",1,13.0,17.0,12.0,16.5,g/dl,high,Only 1 report; printed 'M: 13-17 g/dl. F & Child: 12.0-16.5 g/dl'
+"Aysh Diagnostic Lab, Rosera",1,12.0,16.0,12.0,16.0,gm/dl,medium,"unisex; only 1 report (female); single unlabelled range '(12~16)', no unit beside range (result unit gm/dl)"
+"Sheba Diagnostic Centre, Chattogram",1,14.0,18.0,12.0,16.0,gm/dl,high,"Only 1 report; printed 'Male:14 - 18 gm/dl, Women:12- 16 gm/dl'"
+Labiba Poly Clinic & Pathological Lab,1,13.0,17.0,12.0,16.5,g/dl,high,Only 1 report; printed 'M: 13-17 g/dl. F & Child: 12.0-16.5 g/dl'
+NATIONAL INSTITUTE OF LABORATORY MEDICINE & REFERRAL CENTRE,1,13.0,18.0,11.5,16.5,gm/dL,high,"Only 1 report; printed 'Adult Male:(13.0-18.0)gm/dL, Adult Female:(11.5-16.5)gm/dL'"
+LAKSAM GENERAL HOSPITAL (Pvt.) Ltd.,1,12.0,16.0,10.0,14.0,g/dl,high,Only 1 report; printed 'Male:12-16 g/dl.Female:10-14 g/dl.'
+Ad-din Sakina Medical College Hospital,1,13.0,18.0,11.5,15.5,g/dL,high,"Only 1 report; printed 'F 11.5 - 15.5, M 13 - 18 g/dL'"
+Govt. Unani And Ayurvedic Medical College & Hospital,1,13.0,18.0,11.5,16.5,g/dl,high,"Only 1 report; printed 'M: 13-18, F: 11.5-16.5 g/dl'"
+"Ayesha Memorial Medical Centre, Jashore",1,11.0,16.0,10.0,15.0,g/dL,high,"Only 1 report; printed 'M: 11.0-16.0, F & Child: 10.0-15.0 g/dL'"
+"Desh Diagnostic Centre, Rajshahi",1,14.0,18.0,12.0,16.0,g/dl,medium,"Only 1 report; photo at angle; printed 'M: 14 - 18, F: 12.0- 16.0 g/dl'"
+Daratana Hospital & Diagnostic Complex,1,13.0,17.0,12.0,16.5,g/dl,high,Only 1 report; printed 'M: 13-17 g/dl. F & Child: 12.0-16.5 g/dl'
+SAYEM DIAGNO COMPLEX & HOSPITAL,1,13.0,18.0,11.5,16.5,gM/dl,high,"Only 1 report; printed 'M: 13-18, F: 11.5-16.5 gM/dl'"
+"Parkview Hospital & Diagnostic Ltd., Chattogram",1,13.0,18.0,12.0,15.5,g/dL,high,"Only 1 report; printed 'F: 12.0-15.5, M: 13-18 g/dL'"
+"Mymensingh Medical College Hospital, Mymensingh",1,13.0,17.0,12.0,16.0,g/dl,medium,"Only 1 report; faint print, reads 'Male: 13 - 17, Female: 12 - 16 g/dl'"
+"Prime General Hospital, Narsingdi",1,13.0,18.0,11.5,16.5,g/dL,high,"Only 1 report; printed 'Male: 13 - 18, Female: 11.5 - 16.5 g/dL'"
+"Hossain Diagnostic Centre & Clinic, Kishoreganj",1,13.0,18.0,11.5,16.5,gm/dl,medium,"Only 1 report; faint photo, reads 'M:13-18 gm/dl. F:11.5-16.5 gm/dl.'"
+ENAM MEDICAL COLLEGE & HOSPITAL,1,13.0,18.0,11.5,16.5,g/dL,high,"Only 1 report; printed 'Male:13 - 18, Female: 11.5 - 16.5 g/dL'"
+"Medilab Health Centre Ltd., Kishoreganj",1,13.0,17.0,12.0,15.0,g/dl,high,"Only 1 report; printed as mean±SD 'Adult: Men:15.0±2.0, Women:13.5±1.5' converted to low-high"
+Medico Specialized Diagnostic & Consultation Centre,1,12.5,17.0,11.0,15.0,gm/dl,high,"Only 1 report; printed 'Male : 12.5 - 17.0, Female : 11.0 - 15.0'"
+"Taqwa Medicare Center, Kishoreganj",1,13.0,17.0,12.0,16.5,g/dl,high,Only 1 report; printed 'M: 13-17 g/dl. F & Child: 12.0-16.5 g/dl'
+Mediplus Specialized Health Centre,1,13.0,17.0,12.0,16.5,g/dl,high,Only 1 report; printed 'M: 13-17 g/dl. F & Child: 12.0-16.5 g/dl'
+"Health Aid Diagnostic & Hospital, Kishoreganj",1,14.0,16.0,13.0,15.0,g/dL,high,"Only 1 report; printed 'Male:14.0-16.0, Female:13.0-15.0, Newborn:16.0-18.0'"
+"Mediscan DNA Lab, Kishoreganj",1,14.0,16.0,13.0,15.0,gm/dL,high,"Only 1 report; printed 'M: 14 - 16, F: 13 - 15 Newborn: 16 - 18'"
+Quality Diagnostic Centre,1,13.0,17.0,12.0,16.5,g/dL,high,"Only 1 report; printed 'M: 13 -17 g/dL ,F & Child: 12.0 - 16.5 g/dL'"
+Square Hospitals,1,13.0,17.0,12.0,15.0,g/dl,high,"Only 1 report; printed 'M: 13-17, F: 12-15'"
+"Labaid Ltd. (Diagnostics), Rangpur",1,13.5,18.0,11.5,15.5,g/dL,high,"Only 1 report; printed 'F 11.5-15.5, M 13.5-18.0'"
+Doctors Diagnostic Centre,1,13.0,18.0,12.0,16.0,g/dL,high,"Only 1 report; printed 'Male: 13 - 18 g/dL, Female: 12 - 16 g/dL'"
+"BNS Upasham, Khulna",1,13.0,17.0,12.0,15.0,,medium,"Only 1 report; printed 'M: 13.0 - 17.0 ; F: 12.0 - 15.0' (no unit beside range; result unit g/dL); range column slightly offset from rows, matched as first row"
+SUPER MEDICAL HOSPITAL (Pvt) Ltd.,1,12.0,17.0,11.0,14.0,g/dL,high,"Only 1 report; printed 'Adult (M: 12-17 g/dL, F:11-14 g/dL)'"
+UPDATE DIAGNOSTIC,1,13.0,17.0,12.0,15.0,g/dL,high,"Only 1 report; printed 'M: 13-17, F: 12-15 g/dL'"
+ALIF Digital Hospital,1,13.0,17.0,12.0,16.5,g/dL,high,"Only 1 report; printed 'M: 13-17,F:12.0-16.5 g/dL'"
+"Sonia Nursing Home & Diagnostic Centre, Tangail",1,13.0,17.0,12.0,16.0,g/dl,high,"Only 1 report; printed 'Male: 13 - 17, Female 12 -16 g/dl'"
+Dhaka Diagnostic & Consultation Centre,1,12.5,17.0,11.0,15.0,gm/dl,high,"Only 1 report; printed 'Male : 12.5 - 17.0, Female : 11.0 - 15.0'"
+SHEBA SUSRUSHA HOSPITAL LTD.,1,12.0,16.0,10.0,14.0,g/dl,high,"Only 1 report; printed 'M:12-16, F:10-14.0 g/dl'"
+National Institute of Cancer Research & Hospital (NiCRH),1,13.0,17.0,12.0,16.0,g/dL,medium,"Only 1 report; blurred photo, reads 'Male: 13-17, Female: 12-16 g/dL'"
+LAB ZONE HOSPITAL (PVT.) LTD.,1,13.0,17.0,12.0,16.5,g/dl,high,Only 1 report; printed 'M: 13-17 g/dl. F & Child: 12.0-16.5 g/dl'
+"Healthcare Hospital & Diagnostic Centre, Madaripur",1,12.0,16.0,10.0,14.0,g/dl,high,"Only 1 report; printed 'M:12-16, F:10-14.0 g/dl'"
+DSK Hospital,1,13.0,18.0,11.5,16.5,gm/dl,medium,Only 1 report; printed 'M:13-18 gm/dl. F:11.5-16.5 gm/dl.'; a pen line crosses the male value
+DEBIDWAR MEDINOVA HOSPITAL,1,13.0,17.0,12.0,16.5,g/dl,high,Only 1 report; printed 'M: 13-17 g/dl. F & Child: 12.0-16.5 g/dl'
+"Moon Hospital Ltd., Cumilla",1,14.0,18.0,12.0,16.0,gm/dL,high,"Only 1 report; printed 'Adult (Male): 14 - 18, (Female): 12 - 16' (also Teens M 13-17, F 12-15.5)"
+Amira Medical Health Services Ltd.,1,13.0,17.0,12.0,15.0,g/dL,high,Only 1 report; printed as mean±SD 'Male: 15 ± 2 g/dL Female: 13.5 ± 1.5 g/dL' (Normal Range For Adult) converted to low-high
+Labaid Ltd. (Diagnostics),1,13.5,18.0,11.5,15.5,g/dL,high,"Only 1 report; printed 'F 11.5-15.5, M 13.5-18.0'"
+"Habib Hospital, Ashulia",1,13.0,18.0,11.5,16.5,gm/dl,high,"Only 1 report; printed 'M: 13.0 - 18.0 gm/dl, F: 11.5 - 16.5 gm/dl'"
+Aalok Healthcare Ltd.,1,13.0,17.0,12.0,15.0,g/dL,high,Only 1 report; printed as mean±SD 'Male: 15 ± 2 g/dL Female: 13.5 ± 1.5 g/dL' converted to low-high
+WELL CARE DIAGNOSTIC CENTER & DOCTOR'S CHAMBER,1,12.5,17.0,11.0,15.0,g/dl,high,"Only 1 report; printed 'Male : 12.5 - 17.0, Female : 11.0 - 15.0'"
+"Medico Diagnostic Centre, Gournadi, Barishal",1,13.0,17.0,12.0,16.5,g/dl,high,Only 1 report; printed 'M: 13-17 g/dl. F & Child: 12.0-16.5 g/dl'
+"Ashfia Pathological Centre, Gournadi, Barishal",1,13.0,17.0,12.0,16.5,g/dl,high,Only 1 report; printed 'M: 13-17 g/dl. F & Child: 12.0-16.5 g/dl'
+"Science Lab Multi Specialty Healthcare, Barishal",1,13.0,17.0,12.0,16.0,g/dl,high,"Only 1 report; printed 'M: 13.0-17.0, F: 12.0-16.0'"
+New Square Diagnostic & Diabetec Center,1,12.0,16.0,10.0,14.0,g/dl,high,"Only 1 report; printed 'M:12-16, F:10-14.0 g/dl'"
+BIHS GENERAL HOSPITAL,1,13.0,18.0,11.5,16.5,g/dL,high,"Only 1 report; printed 'M: 13.00-18.00 g/dL,F: 11.5-16.5 g/dL'"
+RAJBARI MEDICAL CENTER & HOSPITAL,1,13.0,18.0,11.5,16.5,g/dl,high,"Only 1 report; printed 'M: 13-18, F: 11.5-16.5 g/dl'"
+"Araf General Hospital & Diagnostic Center, Gopalganj",1,13.0,17.0,12.0,16.5,g/dl,high,Only 1 report; printed 'M: 13-17 g/dl. F & Child: 12.0-16.5 g/dl'
+"Surokkha Diagnostic & Consultation Center, Gopalganj",1,12.5,17.0,11.0,15.0,g/dl,high,Only 1 report; printed 'M: 12.5-17.0 g/dl. F & Child: 11.0-15.0 g/dl'
+NEW GREEN LIFE DIAGNOSTIC CENTER,1,12.0,16.0,10.0,14.0,g/dl,high,"Only 1 report; printed 'M:12-16, F:10-14.0 g/dl'"
+Gopalganj Medical College Hospital,1,13.0,18.0,11.5,16.5,g/dl,high,"Only 1 report; printed 'M: 13-18, F: 11.5 -16.5 g/dl'"
+"AB Modern Diagnostic Center, Narsingdi",1,13.0,18.0,11.5,16.5,gm/dl,high,Only 1 report; printed 'M:13-18 gm/dl. F:11.5-16.5 gm/dl.'
+AHMED MEDICARE DIAGNOSTIC CENTRE,1,13.0,17.0,12.0,16.5,g/dl,medium,"Only 1 report; blurred photo, reads 'M: 13-17 g/dl. F & Child: 12.0-16.5 g/dl'"
+Bangladesh Spine & Orthopaedic Hospital,1,13.0,18.0,11.5,16.5,,high,"Only 1 report; printed 'Adult male: 13-18, Female: 11.5-16.5' (no unit beside range; result unit gm/dl)"
+"Trauma Centre & AO Orthopaedic Hospital (Pvt.) Ltd., Dhaka",1,13.0,17.0,12.0,15.0,g/dl,high,"Only 1 report; printed 'Male: 13-17, F:12-15.0 g/dl'"
+"Jalalabad Ragib-Rabeya Medical College, Sylhet",1,12.5,17.5,11.5,15.5,gm/dL,low,"Only 1 report; motion-blurred photo, reads 'Female 11.50 - 15.50 gm/dL, Male 12.50 - 17.50 gm/dL'; verify against original"
+"Vital Diagnostic Centre, Dhaka",1,13.0,17.0,12.0,15.0,g/dl,high,"Only 1 report; printed as mean±SD 'Adult:- Men: 15.0±2.0, Women: 13.5±1.5' converted to low-high"
+"Prime Orthopaedic & General Hospital and Digital Diagnostic Centre, Dhaka",1,13.0,17.0,12.0,16.5,g/dl,high,Only 1 report; printed 'M: 13-17 g/dl. F & Child: 12.0-16.5 g/dl'
+"Community Based Medical College Hospital, Mymensingh",1,13.0,18.0,11.5,16.5,g/dL,high,"Only 1 report; printed 'M: 13-18 g/dL, F: 11.5-16.5 g/dL'"
+ADOR HOSPITAL,1,13.0,18.0,11.5,16.5,gm/dl,high,Only 1 report; printed 'M:13-18 gm/dl. F:11.5-16.5 gm/dl.'
+"Trauma Specialised Hospital, Mirzapur, Tangail",1,13.0,17.0,12.0,16.5,g/dl,high,Only 1 report; printed 'M: 13-17 g/dl. F & Child: 12.0-16.5 g/dl'
+National Institute of Laboratory Medicine & Referral Centre (NILMRC),1,13.0,18.0,11.5,16.5,gm/dL,high,"Only 1 report; printed 'Adult Male:(13.0-18.0)gm/dL, Adult Female:(11.5-16.5)gm/dL'"
+DHAKA CLINIC & NURSING HOME,1,12.0,17.0,11.5,15.5,g/dL,high,"Only 1 report; printed 'F 11.5-15.5, M 12-17 g/dL'"
+Victoria Healthcare Ltd.,1,13.0,17.0,11.5,16.0,g/dl,high,"Only 1 report; printed 'Male 13.0-17.0 g/dl, Female 11.5-16.0 g/dl'"
+"Famous Health Care & Hospital, Munshiganj",1,14.0,18.0,11.5,16.5,g/dl,high,"Only 1 report; printed 'Male : 14-18 , Female : 11.5-16.5'"
+FARIDPUR TRAUMA CENTER & GENERAL HOSPITAL,1,12.0,16.0,10.0,14.0,g/dl,medium,"Only 1 report; faint photo, reads 'M:12-16, F:10-14.0 g/dl'"
+JAHURUL ISLAM MEDICAL COLLEGE & HOSPITAL,1,11.0,16.0,11.0,16.0,gm/dl,medium,"unisex; only 1 report (female); single unlabelled range '11.0 - 16.0 gm/dl'; range column slightly offset from result rows, matched by unit column"
+Dhanmondi Diagnostic & Consultation Center,0,13.0,17.0,12.0,16.5,g/dl,high,No adult reports in filtered set (Reports=0; all pediatric); printed 'M: 13-17 g/dl. F & Child: 12.0-16.5 g/dl'; same in all 4
+"STS Hospital, Charfassion",0,12.0,16.0,10.0,14.0,g/dl,high,No adult reports (Reports=0; pediatric only); printed 'M: 12-16 g/dl. F: 10-14 g/dl'; same in both
+"Ahsania Mission Cancer & General Hospital, Uttara",0,13.0,18.0,11.5,16.5,g/dl,high,"No adult reports (Reports=0); printed 'Male:13-18, Female: 11.5-16.5'"
+"Green Hospital Ltd., Faridpur",0,13.0,17.0,12.0,15.0,g/dL,high,"No adult reports (Reports=0); printed 'Male:13-17; Female(NP):12-15; F(P):11-14 g/dL'; female = non-pregnant range, pregnant 11-14"
+Padma Clinical Lab,0,13.0,17.0,12.0,16.5,g/dl,high,"No adult reports (Reports=0); printed 'M:13-17 g/dl,F& Child:12.0-16.5 g/dl'"
+"Lancet Diagnostic Centre, Chattogram",0,13.0,18.0,11.5,16.5,gm/dl,high,"No adult reports (Reports=0); printed 'Men 13-18 gm/dl, Wom 11.5-16.5 gm/dl'"
+Shefa Insan Hospital & Diagnostic Center,0,12.5,17.0,11.0,15.0,gm/dl,high,"No adult reports (Reports=0); printed 'Male : 12.5 - 17.0, Female : 11.0 - 15.0'"
+"Asperia Super Speciality Laboratories, Chattogram",0,14.0,18.0,12.0,16.0,g/dL,high,"No adult reports (Reports=0); printed 'Male: 14-18, Female:12-16' (no unit beside range; result unit [g/dL])"
+Rangamati Medical College,0,13.0,18.0,11.5,16.5,g/dl,high,"No adult reports (Reports=0); printed 'M: 13-18, F: 11.5 -16.5 g/dl'"
+Khokon Memorial Hospital,0,12.0,17.0,11.5,15.5,g/dL,high,"No adult reports (Reports=0); printed 'F 11.5-15.5, M 12-17 g/dL'"
+KHIDMAH HOSPITAL & DIAGNOSTICS LTD.,0,12.0,17.0,11.5,15.5,g/dl,high,"No adult reports (Reports=0); printed 'Female:11.5-15.5, Male:12-17 g/dl'"
+NATIONAL INSTITUTE OF KIDNEY DISEASES & UROLOGY,0,13.0,17.0,12.0,15.0,g/dL,high,"No adult reports (Reports=0); printed 'M: 13-17, F: 12-15 g/dL' (Ref. Values (Adult))"
+"CSCR, Chattogram",0,13.0,18.0,11.5,15.5,g/dL,high,"No adult reports (Reports=0); printed 'F 11.5 - 15.5, M 13 - 18 g/dL'"
+"MediScan Imaging Centre, Kishoreganj",0,14.0,16.0,13.0,15.0,gm/dL,high,"No adult reports (Reports=0); printed 'M: 14 - 16, F: 13 - 15 Newborn: 16 - 18'"
+Sylhet Imperial Hospital Ltd.,0,12.0,16.0,11.0,15.0,g/dl,high,"No adult reports (Reports=0); printed 'Male: 12.0-16.0 g/dl, Female: 11.0-15.0 g/dl'"
+POPULAR MEDICAL CENTRE & HOSPITAL SYLHET,0,12.0,17.0,11.5,15.5,g/dL,high,"No adult reports (Reports=0); printed 'F 11.5 - 15.5, M 12-17 g/dL'"
+IDEAL COMPUTERIZED DIAGNOSTIC CENTRE,0,12.0,16.0,10.0,14.0,g/dl,high,"No adult reports (Reports=0); printed 'Male: 12.0 - 16.0, Female: 10.0 - 14.0, Child: 12.0-16.5 g/dl'"
+Khwaja Badrudduja Modern Hospital,0,13.0,17.0,12.0,16.0,g/dL,high,"No adult reports (Reports=0); printed 'Male: 13 - 17, Female: 12 - 16 g/dL'"
+Yeasmin Daluar Diagnostic Center & Modern Hospital Ltd.,0,13.0,18.0,11.5,16.5,g/dl,medium,"No adult reports (Reports=0); blurred photo, reads 'Adult Male : 13 - 18 g/dl, Adult Female : 11.5 - 16.5 g/dl'"
+"Bangora Ibn Sina Medical Center, Brahmanbaria",0,13.0,18.0,11.5,16.5,gm/dl,high,No adult reports (Reports=0); printed 'M:13-18 gm/dl. F:11.5-16.5 gm/dl.'
+Healthcare Diagnostic Center Limited,0,13.0,18.0,11.5,15.0,g/dl,high,"No adult reports (Reports=0); printed 'M: 13.0-18.0 g/dl, F: 11.5-15.0 g/dl'"

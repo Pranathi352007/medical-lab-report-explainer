@@ -1,0 +1,16 @@
+
+SOURCE: Medical educational content (source verification pending)
+
+PARAMETER: Red Blood Cell Count (RBC)
+
+Red blood cells are also called erythrocytes.
+
+Their main function is to transport oxygen from the lungs to different parts of the body.
+
+Red blood cells contain hemoglobin, a protein that carries oxygen.
+
+An RBC count measures the number of red blood cells in a given volume of blood.
+
+The RBC count is one of the measurements included in a Complete Blood Count (CBC).
+
+The result is commonly reported in millions of cells per microliter (10^6/µL).
