@@ -101,3 +101,12 @@ def record_generation_usage(generation, response_json):
         usage["output"] = response_json["eval_count"]
     if usage:
         generation.update(usage_details=usage)
+
+
+def mark_safety_refusal(span):
+    """Tag a request trace when a diagnostic request is safely refused."""
+    if span is not None:
+        try:
+            span.update(tags=["labwise", "safety_refusal"])
+        except Exception as error:
+            logger.warning("Could not apply Langfuse safety tag: %s", error)
