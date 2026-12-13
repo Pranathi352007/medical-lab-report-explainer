@@ -13,6 +13,7 @@ const sampleResults = [
 
 function App() {
   const fileInput = useRef(null);
+  const sessionId = useRef(crypto.randomUUID());
   const [file, setFile] = useState(null);
   const [patientAge, setPatientAge] = useState("");
   const [sex, setSex] = useState("");
@@ -59,7 +60,7 @@ function App() {
     try {
       const response = await fetch("http://127.0.0.1:8000/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-Session-ID": sessionId.current },
         body: JSON.stringify({
           question,
           report_context: reportContext,
