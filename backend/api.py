@@ -14,7 +14,7 @@ from backend.parameter_matching.unit_matching import load_unit_dictionary
 from backend.reference_classification.classification_engine import classify_report_results
 from backend.rag.retriever import retrieve_information
 from backend.llm.llm_explainer import generate_batch_explanations
-from backend.llm.chat_answer import generate_report_answer
+from backend.llm.chat_answer import generate_report_answer, is_report_lookup_question
 
 app = FastAPI(title="LabWise CBC Report API")
 
@@ -60,7 +60,10 @@ def chat_about_report(request: ChatRequest):
         raise HTTPException(status_code=400, detail="No usable report information was supplied.")
 
     try:
-        retrieved_chunks = retrieve_information(question, top_k=4)
+        if is_report_lookup_question(question):
+            retrieved_chunks = []
+        else:
+            retrieved_chunks = retrieve_information(question, top_k=2)
         result = generate_report_answer(question, report_context, retrieved_chunks, history)
         sources, seen = [], set()
         for chunk in result.get("sources", []):
