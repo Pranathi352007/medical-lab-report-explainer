@@ -177,8 +177,16 @@ function App() {
                       <span>{item.Lower_Limit != null && item.Upper_Limit != null ? `${item.Lower_Limit} - ${item.Upper_Limit} ${item.Unit || ""}` : "Unavailable"}</span>
                     </div>
                     <small>{item.Selection_Status || item.Unit_Status || "Not assessed"}</small>
+                    <div className="explanation-block">
+                      <strong>Simple-English explanation</strong>
+                      {item.explanation?.status === "generated" ? (
+                        <p>{item.explanation.text}</p>
+                      ) : (
+                        <p className="education-unavailable">{item.explanation?.message || "Explanation is not available."}</p>
+                      )}
+                    </div>
                     <div className="education-block">
-                      <strong>Learn about this parameter</strong>
+                      <strong>Retrieved knowledge sources</strong>
                       {item.educational_context?.status === "retrieved" ? (
                         item.educational_context.items.map((entry, contextIndex) => (
                           <div className="education-item" key={contextIndex}>
