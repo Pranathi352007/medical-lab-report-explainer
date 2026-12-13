@@ -7,7 +7,7 @@ from backend.rag.retriever import retrieve_information
 
 OLLAMA_URL = "http://localhost:11434/api/chat"
 MODEL_NAME = "llama3.2:1b"
-BATCH_SIZE = 4
+BATCH_SIZE = 5
 
 
 def _generate_one_batch(batch_items):
@@ -84,9 +84,10 @@ INPUT PARAMETERS:
             ],
             "format": schema,
             "stream": False,
-            "options": {"temperature": 0, "num_predict": 700}
+            "options": {"temperature": 0, "num_predict": 420},
+            "keep_alive": "10m"
         },
-        timeout=240
+        timeout=150
     )
     response.raise_for_status()
     response_text = response.json()["message"]["content"].strip()
