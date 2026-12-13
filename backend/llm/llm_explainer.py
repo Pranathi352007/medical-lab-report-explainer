@@ -1,5 +1,4 @@
 import json
-import re
 
 import requests
 
@@ -8,19 +7,12 @@ from backend.rag.retriever import retrieve_information
 
 OLLAMA_URL = "http://localhost:11434/api/chat"
 MODEL_NAME = "llama3.2:1b"
+BATCH_SIZE = 4
 
 
-def generate_batch_explanations(explanation_items):
-    """
-    Generate explanations for multiple CBC parameters in one Ollama request.
-    Each item must contain a patient_result dictionary and retrieved_chunks list.
-    Returns a dictionary mapping each item's integer index to its explanation text.
-    """
-    if not explanation_items:
-        return {}
-
+def _generate_one_batch(batch_items):
     parameters = []
-    for index, item in enumerate(explanation_items):
+    for index, item in enumerate(batch_items):
         patient_result = item["patient_result"]
         context = "\n\n".join(
             f"Source: {chunk.get('source', 'Unknown source')}\n"
@@ -32,6 +24,26 @@ def generate_batch_explanations(explanation_items):
             "patient_result": patient_result,
             "retrieved_knowledge": context
         })
+
+    schema = {
+        "type": "object",
+        "properties": {
+            "explanations": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "index": {"type": "integer"},
+                        "text": {"type": "string"}
+                    },
+                    "required": ["index", "text"],
+                    "additionalProperties": False
+                }
+            }
+        },
+        "required": ["explanations"],
+        "additionalProperties": False
+    }
 
     prompt = f"""
 You explain CBC laboratory results in simple, neutral English.
@@ -48,17 +60,9 @@ Rules:
 - Do not invent missing values or reference ranges.
 - If the retrieved knowledge is inadequate, say the knowledge base has limited information.
 - Educational information only; this is not a diagnosis.
-- Keep each explanation short and easy to understand.
+- Keep each explanation short: one or two sentences.
 - Do not combine information from different parameters.
-
-Return valid JSON only, in exactly this structure:
-{{
-  "explanations": [
-    {{"index": 0, "text": "explanation for item 0"}}
-  ]
-}}
-
-Include one entry for every input index. Do not include Markdown fences.
+- Return one explanation for every input index.
 
 INPUT PARAMETERS:
 {json.dumps(parameters, ensure_ascii=False)}
@@ -73,41 +77,54 @@ INPUT PARAMETERS:
                     "role": "system",
                     "content": (
                         "You are an educational CBC explainer. Use only the supplied "
-                        "data and retrieved context. Return the requested JSON only."
+                        "data and retrieved context. Follow the required JSON schema."
                     )
                 },
                 {"role": "user", "content": prompt}
             ],
-            "format": "json",
+            "format": schema,
             "stream": False,
-            "options": {"temperature": 0.2, "num_predict": 1600}
+            "options": {"temperature": 0, "num_predict": 700}
         },
         timeout=240
     )
     response.raise_for_status()
     response_text = response.json()["message"]["content"].strip()
-
-    try:
-        parsed = json.loads(response_text)
-    except json.JSONDecodeError:
-        match = re.search(r"\{.*\}", response_text, flags=re.DOTALL)
-        if not match:
-            raise ValueError("Ollama returned an invalid JSON response.")
-        parsed = json.loads(match.group(0))
+    parsed = json.loads(response_text)
 
     explanations = {}
     for entry in parsed.get("explanations", []):
         index = entry.get("index")
         explanation = entry.get("text")
-        if isinstance(index, int) and 0 <= index < len(explanation_items):
+        if isinstance(index, int) and 0 <= index < len(batch_items):
             if isinstance(explanation, str) and explanation.strip():
                 explanations[index] = explanation.strip()
 
-    if len(explanations) != len(explanation_items):
-        missing = sorted(set(range(len(explanation_items))) - set(explanations))
-        raise ValueError(f"Ollama did not return explanations for all parameters. Missing indexes: {missing}")
+    if len(explanations) != len(batch_items):
+        missing = sorted(set(range(len(batch_items))) - set(explanations))
+        raise ValueError(
+            f"Ollama did not return explanations for all parameters. Missing indexes: {missing}"
+        )
 
     return explanations
+
+
+def generate_batch_explanations(explanation_items):
+    """
+    Generate short CBC explanations in small batches using Ollama's JSON schema mode.
+    Returns a dictionary mapping each original item index to its explanation text.
+    """
+    if not explanation_items:
+        return {}
+
+    all_explanations = {}
+    for start in range(0, len(explanation_items), BATCH_SIZE):
+        batch = explanation_items[start:start + BATCH_SIZE]
+        batch_explanations = _generate_one_batch(batch)
+        for batch_index, explanation in batch_explanations.items():
+            all_explanations[start + batch_index] = explanation
+
+    return all_explanations
 
 
 def generate_explanation(patient_result, retrieved_chunks):
