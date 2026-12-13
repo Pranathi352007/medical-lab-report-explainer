@@ -3,6 +3,7 @@ import json
 import requests
 
 from backend.rag.retriever import retrieve_information
+from backend.observability.langfuse_tracing import trace_generation, record_generation_usage
 
 
 OLLAMA_URL = "http://localhost:11434/api/chat"
@@ -68,29 +69,32 @@ INPUT PARAMETERS:
 {json.dumps(parameters, ensure_ascii=False)}
 """
 
-    response = requests.post(
-        OLLAMA_URL,
-        json={
-            "model": MODEL_NAME,
-            "messages": [
-                {
-                    "role": "system",
-                    "content": (
-                        "You are an educational CBC explainer. Use only the supplied "
-                        "data and retrieved context. Follow the required JSON schema."
-                    )
-                },
-                {"role": "user", "content": prompt}
-            ],
-            "format": schema,
-            "stream": False,
-            "options": {"temperature": 0, "num_predict": 420},
-            "keep_alive": "10m"
-        },
-        timeout=150
-    )
-    response.raise_for_status()
-    response_text = response.json()["message"]["content"].strip()
+    with trace_generation("labwise_report_explanation_generation", MODEL_NAME, {"batch_size": len(batch_items), "max_output_tokens": 420}) as generation:
+        response = requests.post(
+            OLLAMA_URL,
+            json={
+                "model": MODEL_NAME,
+                "messages": [
+                    {
+                        "role": "system",
+                        "content": (
+                            "You are an educational CBC explainer. Use only the supplied "
+                            "data and retrieved context. Follow the required JSON schema."
+                        )
+                    },
+                    {"role": "user", "content": prompt}
+                ],
+                "format": schema,
+                "stream": False,
+                "options": {"temperature": 0, "num_predict": 420},
+                "keep_alive": "10m"
+            },
+            timeout=150
+        )
+        response.raise_for_status()
+        response_data = response.json()
+        record_generation_usage(generation, response_data)
+    response_text = response_data["message"]["content"].strip()
     parsed = json.loads(response_text)
 
     explanations = {}
