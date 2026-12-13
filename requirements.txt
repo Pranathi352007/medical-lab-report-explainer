@@ -12,3 +12,4 @@ requests
 fastapi
 uvicorn
 python-multipart
+langfuse>=5.0.0,<6.0.0
