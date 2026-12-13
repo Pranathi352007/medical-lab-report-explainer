@@ -112,6 +112,7 @@ function App() {
         throw new Error(data.detail || "Report processing failed.");
       }
       setAnalysis(data);
+      setChatMessages([]);
       setNotice("Report processed. Review the extracted values and reference assessment below.");
     } catch (error) {
       setNotice(error.message || "Could not connect to the backend. Check that the FastAPI server is running.");
