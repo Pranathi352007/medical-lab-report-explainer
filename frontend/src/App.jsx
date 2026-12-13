@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import {
-  Activity, ArrowRight, FileText, Info, ShieldCheck, UploadCloud, UserRound, X
+  Activity, ArrowRight, CheckCircle2, FileText, FlaskConical, HeartPulse, Info, ShieldCheck, UploadCloud, UserRound, X
 } from "lucide-react";
 import "./App.css";
 
