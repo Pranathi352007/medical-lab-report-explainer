@@ -22,6 +22,9 @@ function App() {
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
   const [analysis, setAnalysis] = useState(null);
+  const [chatMessages, setChatMessages] = useState([]);
+  const [chatQuestion, setChatQuestion] = useState("");
+  const [chatLoading, setChatLoading] = useState(false);
 
   const chooseFile = (selected) => {
     if (!selected) return;
@@ -32,6 +35,50 @@ function App() {
     }
     setFile(selected);
     setNotice("");
+  };
+
+  const sendChatMessage = async (event) => {
+    event.preventDefault();
+    const question = chatQuestion.trim();
+    if (!question || !analysis || chatLoading) return;
+
+    setChatMessages((previous) => [...previous, { role: "user", content: question }]);
+    setChatQuestion("");
+    setChatLoading(true);
+
+    const reportContext = analysis.results.map((item) => ({
+      Parameter: item.Parameter,
+      Standard_Name: item.Standard_Name,
+      Value: item.Value,
+      Unit: item.Unit,
+      Lower_Limit: item.Lower_Limit,
+      Upper_Limit: item.Upper_Limit,
+      Classification: item.Classification,
+      Selection_Status: item.Selection_Status,
+      Reference_Source: item.Reference_Source
+    }));
+
+    try {
+      const response = await fetch("http://127.0.0.1:8000/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question, report_context: reportContext })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "Could not answer that question.");
+      setChatMessages((previous) => [...previous, {
+        role: "assistant",
+        content: data.answer,
+        sources: data.sources || []
+      }]);
+    } catch (error) {
+      setChatMessages((previous) => [...previous, {
+        role: "assistant",
+        content: error.message || "The chat service is unavailable."
+      }]);
+    } finally {
+      setChatLoading(false);
+    }
   };
 
   const submitReport = async (event) => {
@@ -201,6 +248,57 @@ function App() {
                   </article>
                 ))}
               </div>
+              <section className="chat-panel">
+                <div className="chat-heading">
+                  <div>
+                    <span className="step-label">STEP 03</span>
+                    <h2>Ask questions about your report</h2>
+                    <p className="muted">Ask about values in this report or the meaning of CBC terms.</p>
+                  </div>
+                  <span className="chat-badge">RAG ASSISTANT</span>
+                </div>
+                <div className="chat-suggestions">
+                  {["What does my hemoglobin result mean?", "What is the function of platelets?", "What does MCV measure?"].map((question) => (
+                    <button type="button" key={question} onClick={() => setChatQuestion(question)}>{question}</button>
+                  ))}
+                </div>
+                <div className="chat-messages" aria-live="polite">
+                  {chatMessages.length === 0 ? (
+                    <div className="chat-empty">Your report is ready. Ask a question to start the conversation.</div>
+                  ) : chatMessages.map((message, index) => (
+                    <div className={`chat-message ${message.role}`} key={index}>
+                      <strong>{message.role === "user" ? "You" : "LabWise"}</strong>
+                      <p>{message.content}</p>
+                      {message.sources?.length > 0 && (
+                        <div className="chat-sources">
+                          <strong>Retrieved sources</strong>
+                          {message.sources.map((source, sourceIndex) => (
+                            <details key={sourceIndex}>
+                              <summary>{source.source}</summary>
+                              <p>{source.content}</p>
+                            </details>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                  {chatLoading && <div className="chat-empty">Searching the knowledge base and preparing an answer...</div>}
+                </div>
+                <form className="chat-form" onSubmit={sendChatMessage}>
+                  <input
+                    type="text"
+                    value={chatQuestion}
+                    onChange={(event) => setChatQuestion(event.target.value)}
+                    placeholder="Ask a question about your CBC report..."
+                    maxLength={1000}
+                    disabled={chatLoading}
+                  />
+                  <button type="submit" disabled={chatLoading || !chatQuestion.trim()}>
+                    {chatLoading ? "Thinking..." : "Send"}
+                  </button>
+                </form>
+                <p className="chat-disclaimer">Educational information only. LabWise does not diagnose or recommend treatment. Discuss personal medical concerns with a qualified healthcare professional.</p>
+              </section>
               <div className="empty-state"><Info size={20} /><span>{analysis.notice}</span></div>
             </>
           ) : (
