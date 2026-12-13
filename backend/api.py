@@ -32,6 +32,7 @@ MAX_FILE_SIZE = 10 * 1024 * 1024
 class ChatRequest(BaseModel):
     question: str = Field(min_length=2, max_length=1000)
     report_context: list[dict] = Field(min_length=1, max_length=40)
+    conversation_history: list[dict] = Field(default_factory=list, max_length=12)
 
 
 @app.post("/api/chat")
@@ -41,69 +42,43 @@ def chat_about_report(request: ChatRequest):
         raise HTTPException(status_code=400, detail="Enter a question.")
 
     allowed_fields = {
-        "Parameter", "Standard_Name", "Value", "Unit",
-        "Lower_Limit", "Upper_Limit", "Classification",
-        "Selection_Status", "Reference_Source"
+        "Parameter", "Standard_Name", "Value", "Unit", "Lower_Limit",
+        "Upper_Limit", "Classification", "Selection_Status",
+        "Reference_Source", "Reference_ID"
     }
-    safe_report_context = []
-    for item in request.report_context:
-        safe_item = {
-            key: value for key, value in item.items()
-            if key in allowed_fields
-        }
-        if safe_item:
-            safe_report_context.append(safe_item)
-
-    if not safe_report_context:
-        raise HTTPException(
-            status_code=400,
-            detail="No usable report information was supplied. Upload and analyze a CBC report first."
-        )
+    report_context = [
+        {key: value for key, value in item.items() if key in allowed_fields}
+        for item in request.report_context
+    ]
+    report_context = [item for item in report_context if item]
+    history = [
+        {"role": m.get("role"), "content": str(m.get("content", ""))[:2000]}
+        for m in request.conversation_history[-12:]
+        if isinstance(m, dict) and m.get("role") in ["user", "assistant"]
+    ]
+    if not report_context:
+        raise HTTPException(status_code=400, detail="No usable report information was supplied.")
 
     try:
         retrieved_chunks = retrieve_information(question, top_k=4)
-        if not retrieved_chunks:
-            return {
-                "answer": (
-                    "I could not find relevant educational information in the current "
-                    "knowledge base to answer that question. You can ask about a CBC "
-                    "parameter or a value shown in your uploaded report."
-                ),
-                "sources": [],
-                "retrieval_status": "no_relevant_information"
-            }
-
-        answer = generate_report_answer(
-            question,
-            safe_report_context,
-            retrieved_chunks
-        )
-        sources = []
-        seen_sources = set()
-        for chunk in retrieved_chunks:
+        result = generate_report_answer(question, report_context, retrieved_chunks, history)
+        sources, seen = [], set()
+        for chunk in result.get("sources", []):
             source = chunk.get("source", "Unknown source")
-            if source not in seen_sources:
-                seen_sources.add(source)
-                sources.append({
-                    "source": source,
-                    "content": chunk.get("content", "")
-                })
-
+            if source not in seen:
+                seen.add(source)
+                sources.append({"source": source, "content": chunk.get("content", "")})
         return {
-            "answer": answer,
+            "answer": result["answer"],
+            "intent": result["intent"],
             "sources": sources,
-            "retrieval_status": "retrieved"
+            "retrieval_status": "retrieved" if retrieved_chunks else "no_relevant_information"
         }
     except Exception as error:
-        raise HTTPException(
-            status_code=503,
-            detail=(
-                "The question could not be answered right now. Check that the "
-                "RAG knowledge base and Ollama model are available. "
-                f"Technical detail: {str(error)}"
-            )
-        )
-
+        raise HTTPException(status_code=503, detail=(
+            "The question could not be answered right now. Check that the RAG knowledge base "
+            "and Ollama model are available. Technical detail: " + str(error)
+        ))
 
 def build_educational_context(parameter_name):
     query = f"What is {parameter_name} and what does it measure or do?"
