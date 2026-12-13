@@ -20,6 +20,8 @@ function App() {
   const [sex, setSex] = useState("");
   const [labName, setLabName] = useState("");
   const [notice, setNotice] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [analysis, setAnalysis] = useState(null);
 
   const chooseFile = (selected) => {
     if (!selected) return;
@@ -32,13 +34,43 @@ function App() {
     setNotice("");
   };
 
-  const submitReport = (event) => {
+  const submitReport = async (event) => {
     event.preventDefault();
     if (!file) {
       setNotice("Please upload a CBC report PDF first.");
       return;
     }
-    setNotice("Frontend is ready. Backend API integration is the next step; this demo does not process or upload the report yet.");
+    if (!patientAge || !sex || sex === "Not specified") {
+      setNotice("Please enter patient age and select Male or Female to check applicable reference ranges.");
+      return;
+    }
+
+    setLoading(true);
+    setNotice("");
+    setAnalysis(null);
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("patient_age", patientAge);
+    formData.append("sex", sex);
+    formData.append("lab_name", labName);
+
+    try {
+      const response = await fetch("http://127.0.0.1:8000/api/analyze", {
+        method: "POST",
+        body: formData
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.detail || "Report processing failed.");
+      }
+      setAnalysis(data);
+      setNotice("Report processed. Review the extracted values and reference assessment below.");
+    } catch (error) {
+      setNotice(error.message || "Could not connect to the backend. Check that the FastAPI server is running.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -105,7 +137,7 @@ function App() {
                 <label>Sex<select value={sex} onChange={(e) => setSex(e.target.value)}><option value="">Select</option><option value="Female">Female</option><option value="Male">Male</option><option value="Not specified">Not specified</option></select></label>
               </div>
               <label className="full-label">Laboratory name <span>(optional)</span><input type="text" placeholder="Enter the lab name printed on report" value={labName} onChange={(e) => setLabName(e.target.value)} /></label>
-              <button className="primary-button" type="submit">Continue to report <ArrowRight size={17} /></button>
+              <button className="primary-button" type="submit" disabled={loading}>{loading ? "Processing report..." : "Analyze report"} {!loading && <ArrowRight size={17} />}</button>
               {notice && <p className="notice" role="status"><Info size={16} />{notice}</p>}
             </form>
             <div className="privacy-note"><ShieldCheck size={16} /><span>Demo interface only. Avoid uploading identifiable medical records until secure processing and privacy controls are implemented.</span></div>
@@ -128,10 +160,36 @@ function App() {
 
         <section className="results-section" id="results">
           <div className="results-heading"><div><span className="step-label">STEP 02</span><h2>Your CBC overview</h2><p className="muted">A preview of the parameters this project is designed to organize.</p></div><span className="preview-tag">PREVIEW</span></div>
-          <div className="results-grid">
-            {sampleResults.map((item) => <article className="result-card" key={item.short}><div className="result-card-top"><span className="parameter-code">{item.short}</span><span className="result-status">{item.status}</span></div><h3>{item.name}</h3><div className="result-value">{item.value}<small>{item.unit}</small></div><div className="result-card-bottom"><span>Reference range</span><span>Not available</span></div></article>)}
-          </div>
-          <div className="empty-state"><FileText size={20} /><span>Upload processing and live result display will be enabled after backend API integration.</span></div>
+          {analysis ? (
+            <>
+              <p className="muted">Processed file: {analysis.filename} · {analysis.total_extracted} parameters extracted</p>
+              <div className="results-grid">
+                {analysis.results.map((item, index) => (
+                  <article className="result-card" key={index}>
+                    <div className="result-card-top">
+                      <span className="parameter-code">{item.Standard_Name || item.Parameter}</span>
+                      <span className="result-status">{item.Classification || item.Final_Status || "Not assessed"}</span>
+                    </div>
+                    <h3>{item.Parameter}</h3>
+                    <div className="result-value">{item.Value ?? "Not reported"}<small>{item.Unit || ""}</small></div>
+                    <div className="result-card-bottom">
+                      <span>Reference range</span>
+                      <span>{item.Lower_Limit != null && item.Upper_Limit != null ? `${item.Lower_Limit} - ${item.Upper_Limit} ${item.Unit || ""}` : "Unavailable"}</span>
+                    </div>
+                    <small>{item.Selection_Status || item.Unit_Status || "Not assessed"}</small>
+                  </article>
+                ))}
+              </div>
+              <div className="empty-state"><Info size={20} /><span>{analysis.notice}</span></div>
+            </>
+          ) : (
+            <>
+              <div className="results-grid">
+                {sampleResults.map((item) => <article className="result-card" key={item.short}><div className="result-card-top"><span className="parameter-code">{item.short}</span><span className="result-status">{item.status}</span></div><h3>{item.name}</h3><div className="result-value">{item.value}<small>{item.unit}</small></div><div className="result-card-bottom"><span>Reference range</span><span>Not available</span></div></article>)}
+              </div>
+              <div className="empty-state"><FileText size={20} /><span>Upload a text-based CBC PDF to see extracted results here.</span></div>
+            </>
+          )}
         </section>
       </main>
 
