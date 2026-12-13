@@ -1,8 +1,6 @@
 import { useRef, useState } from "react";
 import {
-  Activity, ArrowRight, CheckCircle2, ChevronDown, FileText,
-  FlaskConical, HeartPulse, Info, ShieldCheck, UploadCloud,
-  UserRound, X
+  Activity, ArrowRight, FileText, Info, ShieldCheck, UploadCloud, UserRound, X
 } from "lucide-react";
 import "./App.css";
 
@@ -132,11 +130,6 @@ function App() {
           <span className="brand-mark"><Activity size={21} /></span>
           <span>LabWise<span className="brand-dot">.</span></span>
         </a>
-        <nav className="top-nav">
-          <a href="#how-it-works">How it works</a>
-          <a href="#results">CBC parameters</a>
-          <span className="privacy-pill"><ShieldCheck size={14} /> Privacy-minded demo</span>
-        </nav>
       </header>
 
       <main>
@@ -195,23 +188,10 @@ function App() {
             <div className="privacy-note"><ShieldCheck size={16} /><span>Demo interface only. Avoid uploading identifiable medical records until secure processing and privacy controls are implemented.</span></div>
           </div>
 
-          <aside className="side-column">
-            <div className="panel info-panel">
-              <div className="info-icon"><Info size={19} /></div>
-              <h3>What happens next?</h3>
-              <ol className="process-list">
-                <li><span>1</span><div><strong>Read the report</strong><small>Extract CBC values and units from the PDF.</small></div></li>
-                <li><span>2</span><div><strong>Match parameters</strong><small>Standardize names and check unit compatibility.</small></div></li>
-                <li><span>3</span><div><strong>Check reference ranges</strong><small>Use a range only when its applicability is supported.</small></div></li>
-                <li><span>4</span><div><strong>Explain the terms</strong><small>Retrieve educational context for plain-language explanations.</small></div></li>
-              </ol>
-            </div>
-            <div className="disclaimer-card"><ShieldCheck size={20} /><div><strong>Important to know</strong><p>This tool is educational and does not diagnose conditions or replace advice from a qualified healthcare professional.</p></div></div>
-          </aside>
         </section>
 
         <section className="results-section" id="results">
-          <div className="results-heading"><div><span className="step-label">STEP 02</span><h2>Your CBC overview</h2><p className="muted">A preview of the parameters this project is designed to organize.</p></div><span className="preview-tag">PREVIEW</span></div>
+          <div className="results-heading"><div><span className="step-label">STEP 02</span><h2>Your CBC overview</h2><p className="muted">Your extracted results, reference ranges and simple explanations.</p></div><span className="preview-tag">PREVIEW</span></div>
           {analysis ? (
             <>
               <p className="muted">Processed file: {analysis.filename} · {analysis.total_extracted} parameters extracted</p>
@@ -224,30 +204,17 @@ function App() {
                     </div>
                     <h3>{item.Parameter}</h3>
                     <div className="result-value">{item.Value ?? "Not reported"}<small>{item.Unit || ""}</small></div>
-                    <div className="result-card-bottom">
-                      <span>Reference range</span>
-                      <span>{item.Lower_Limit != null && item.Upper_Limit != null ? `${item.Lower_Limit} - ${item.Upper_Limit} ${item.Unit || ""}` : "Unavailable"}</span>
+                    <div className="reference-range">
+                      <span>REFERENCE RANGE</span>
+                      <strong>{item.Lower_Limit != null && item.Upper_Limit != null ? `${item.Lower_Limit} – ${item.Upper_Limit}` : "Unavailable"}</strong>
+                      <small>{item.Unit || ""}</small>
                     </div>
-                    <small>{item.Selection_Status || item.Unit_Status || "Not assessed"}</small>
                     <div className="explanation-block">
                       <strong>Simple-English explanation</strong>
                       {item.explanation?.status === "generated" ? (
                         <p>{item.explanation.text}</p>
                       ) : (
                         <p className="education-unavailable">{item.explanation?.message || "Explanation is not available."}</p>
-                      )}
-                    </div>
-                    <div className="education-block">
-                      <strong>Retrieved knowledge sources</strong>
-                      {item.educational_context?.status === "retrieved" ? (
-                        item.educational_context.items.map((entry, contextIndex) => (
-                          <div className="education-item" key={contextIndex}>
-                            <p>{entry.content}</p>
-                            <small>Source file: {entry.source}</small>
-                          </div>
-                        ))
-                      ) : (
-                        <p className="education-unavailable">{item.educational_context?.message || "Educational information is not available."}</p>
                       )}
                     </div>
                   </article>
@@ -262,29 +229,13 @@ function App() {
                   </div>
                   <span className="chat-badge">RAG ASSISTANT</span>
                 </div>
-                <div className="chat-suggestions">
-                  {["What does my hemoglobin result mean?", "What is the function of platelets?", "What does MCV measure?"].map((question) => (
-                    <button type="button" key={question} onClick={() => setChatQuestion(question)}>{question}</button>
-                  ))}
-                </div>
-                <div className="chat-messages" aria-live="polite">
+                  <div className="chat-messages" aria-live="polite">
                   {chatMessages.length === 0 ? (
                     <div className="chat-empty">Your report is ready. Ask a question to start the conversation.</div>
                   ) : chatMessages.map((message, index) => (
                     <div className={`chat-message ${message.role}`} key={index}>
                       <strong>{message.role === "user" ? "You" : "LabWise"}</strong>
                       <p>{message.content}</p>
-                      {message.sources?.length > 0 && (
-                        <div className="chat-sources">
-                          <strong>Retrieved sources</strong>
-                          {message.sources.map((source, sourceIndex) => (
-                            <details key={sourceIndex}>
-                              <summary>{source.source}</summary>
-                              <p>{source.content}</p>
-                            </details>
-                          ))}
-                        </div>
-                      )}
                     </div>
                   ))}
                   {chatLoading && <div className="chat-empty">Searching the knowledge base and preparing an answer...</div>}
