@@ -3,6 +3,7 @@ import tempfile
 
 import pandas as pd
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from pydantic import BaseModel, Field
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.pdf_processing.extract_text import extract_pdf_text
@@ -13,6 +14,7 @@ from backend.parameter_matching.unit_matching import load_unit_dictionary
 from backend.reference_classification.classification_engine import classify_report_results
 from backend.rag.retriever import retrieve_information
 from backend.llm.llm_explainer import generate_batch_explanations
+from backend.llm.chat_answer import generate_report_answer
 
 app = FastAPI(title="LabWise CBC Report API")
 
@@ -25,6 +27,82 @@ app.add_middleware(
 )
 
 MAX_FILE_SIZE = 10 * 1024 * 1024
+
+
+class ChatRequest(BaseModel):
+    question: str = Field(min_length=2, max_length=1000)
+    report_context: list[dict] = Field(min_length=1, max_length=40)
+
+
+@app.post("/api/chat")
+def chat_about_report(request: ChatRequest):
+    question = request.question.strip()
+    if not question:
+        raise HTTPException(status_code=400, detail="Enter a question.")
+
+    allowed_fields = {
+        "Parameter", "Standard_Name", "Value", "Unit",
+        "Lower_Limit", "Upper_Limit", "Classification",
+        "Selection_Status", "Reference_Source"
+    }
+    safe_report_context = []
+    for item in request.report_context:
+        safe_item = {
+            key: value for key, value in item.items()
+            if key in allowed_fields
+        }
+        if safe_item:
+            safe_report_context.append(safe_item)
+
+    if not safe_report_context:
+        raise HTTPException(
+            status_code=400,
+            detail="No usable report information was supplied. Upload and analyze a CBC report first."
+        )
+
+    try:
+        retrieved_chunks = retrieve_information(question, top_k=4)
+        if not retrieved_chunks:
+            return {
+                "answer": (
+                    "I could not find relevant educational information in the current "
+                    "knowledge base to answer that question. You can ask about a CBC "
+                    "parameter or a value shown in your uploaded report."
+                ),
+                "sources": [],
+                "retrieval_status": "no_relevant_information"
+            }
+
+        answer = generate_report_answer(
+            question,
+            safe_report_context,
+            retrieved_chunks
+        )
+        sources = []
+        seen_sources = set()
+        for chunk in retrieved_chunks:
+            source = chunk.get("source", "Unknown source")
+            if source not in seen_sources:
+                seen_sources.add(source)
+                sources.append({
+                    "source": source,
+                    "content": chunk.get("content", "")
+                })
+
+        return {
+            "answer": answer,
+            "sources": sources,
+            "retrieval_status": "retrieved"
+        }
+    except Exception as error:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "The question could not be answered right now. Check that the "
+                "RAG knowledge base and Ollama model are available. "
+                f"Technical detail: {str(error)}"
+            )
+        )
 
 
 def build_educational_context(parameter_name):
