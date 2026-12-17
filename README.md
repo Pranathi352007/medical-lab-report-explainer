@@ -66,19 +66,19 @@ notebooks/               Data exploration and development notebooks
 
 ## Application and observability screenshots
 
-The screenshots below document the running LabWise application, its CBC analysis workflow, and Langfuse observability. Replace each image placeholder by uploading your own genuine screenshots to `docs/screenshots/` using the filenames listed below.
+The screenshots below document the running LabWise application, its CBC analysis workflow, and Langfuse observability. The following genuine screenshots are stored in `docs/screenshots/`.
 
 | Screenshot | What it demonstrates |
 |---|---|
-| [01 — Home page](docs/screenshots/01_home.png) | LabWise landing page and main interface |
-| [02 — Chat](docs/screenshots/02_chat.png) | User question and generated educational response |
-| [03 — PDF upload](docs/screenshots/03_pdf_upload.png) | Sample CBC PDF uploaded to the application |
-| [04 — CBC analysis](docs/screenshots/04_cbc_analysis.png) | Extracted values and reference-range classifications |
-| [05 — Langfuse dashboard](docs/screenshots/05_langfuse_dashboard.png) | Root traces for chat and report analysis |
-| [06 — Trace hierarchy](docs/screenshots/06_trace_hierarchy.png) | Root trace, RAG retrieval span, and LLM generation |
-| [07 — Generation details](docs/screenshots/07_generation_details.png) | Generation model and available usage details |
-| [08 — Performance metrics](docs/screenshots/08_performance_metrics.png) | Trace/generation duration and token usage, where available |
-| [09 — Guardrail evaluation](docs/screenshots/09_evaluation_results.png) | Local 20-case refusal-guardrail test result |
+| [01 — Home page](docs/screenshots/home.png) | LabWise landing page and main interface |
+| [02 — Chat](docs/screenshots/chat.png) | User question and generated educational response |
+| [03 — PDF upload](docs/screenshots/pdf_upload.png) | Sample CBC PDF uploaded to the application |
+| [04 — CBC analysis](docs/screenshots/cbc_analysis.png) | Extracted values and reference-range classifications |
+| [05 — Langfuse dashboard](docs/screenshots/langfuse.png) | Root traces for chat and report analysis |
+| [06 — Trace hierarchy](docs/screenshots/tree_hierarchy.png) | Root trace, RAG retrieval span, and LLM generation |
+| [07 — Generation details](docs/screenshots/generation.png) | Generation model and available usage details |
+| — | Performance and token usage are shown in the generation details screenshot where available |
+| [09 — Guardrail evaluation](docs/screenshots/evaluation_results.png) | Local 20-case refusal-guardrail test result |
 
 Only add screenshots after capturing them from your own running application. Use de-identified sample reports and hide API keys, patient identifiers, and other sensitive information. Screenshot 10 (Langfuse Dataset evaluation) should be added only if that separate evaluation has actually been run.
 
