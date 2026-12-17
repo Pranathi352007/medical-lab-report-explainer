@@ -1,36 +1,29 @@
 # Langfuse Trace Evidence
 
-This folder stores screenshots captured from the **real LabWise Langfuse project** after running the application.
+This folder documents observability evidence from the real LabWise application and its evaluation workflow.
 
-## Capture these views
+## Available screenshots
 
-1. **Request trace** — a trace created after uploading a report or sending a chatbot question.
-2. **RAG retrieval span** — the `labwise_rag_retrieval` span, showing retrieval metadata such as top-k, returned chunk count, and source names.
-3. **LLM generation** — the `labwise_chat_generation` or `labwise_report_explanation_generation` generation observation, including model and token usage when Ollama returns token counters.
-4. **Safety refusal** — a request that is refused by the diagnostic-advice guardrail, with its safety-refusal tag if the tag is visible in the Langfuse UI.
+The repository's [`docs/screenshots/`](../screenshots/) folder contains the application and observability screenshots, including:
 
-Save genuine screenshots in this directory with clear names, for example:
+- `langfuse.png` — Langfuse dashboard view.
+- `tree_hierarchy.png` — trace/span hierarchy.
+- `generation.png` — generation details and usage information where available.
 
-- `request_trace.png`
-- `rag_retrieval.png`
-- `llm_generation.png`
-- `safety_refusal.png`
+Only use screenshots captured from your own Langfuse project. Before committing new evidence, remove patient names, dates of birth, report values, PDF contents, chat text, API keys, and other personal or secret information. Do not fabricate screenshots or claim that unavailable before/after trace IDs exist.
 
-Do not include patient names, dates of birth, report values, PDF contents, chat text, API keys, or other personal/secret information in screenshots. The tracing helper is intended to record operation metadata rather than report or prompt content; still inspect screenshots before committing them.
+## Evaluation commands
 
-## Evaluation report
-
-Run the deterministic safety-guardrail evaluation from the repository root:
+Run both guardrail evaluations from the repository root:
 
 ```powershell
 py eval/run_eval.py
+py eval/run_dataset_eval.py
 ```
 
-The script writes:
+- `eval/run_eval.py` runs the 20-case local deterministic refusal-guardrail test.
+- `eval/run_dataset_eval.py` runs the curated 15-case intent dataset, writes `eval/results/dataset_eval_latest.json`, and publishes dataset items and numeric scores to Langfuse when credentials are configured.
 
-- `eval/results/latest_eval.json`
-- `eval/results/latest_eval.md`
+The final user-confirmed results are 20/20 for the local test and 15/15 for the curated dataset test. Both evaluate the phrase-based intent classifier only; neither measures medical accuracy, RAG quality, or end-to-end LLM answer quality.
 
-The script currently evaluates the phrase-based diagnostic-refusal detector only. Its pass rate must not be described as overall medical accuracy, RAG quality, or LLM answer quality.
-
-See [the evaluation summary](evaluation_summary.md) for the evidence checklist and interpretation.
+See [the evaluation summary](evaluation_summary.md) and [the failure-to-fix report](../../eval/failure_case.md) for scope and interpretation.
