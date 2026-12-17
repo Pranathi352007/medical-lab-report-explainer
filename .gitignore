@@ -1,10 +1,20 @@
-venv/
-__pycache__/
-*.pyc
 .env
-.env.*
-!.env.example
-.pytest_cache/
-.ipynb_checkpoints/
 
+# Python generated files
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Frontend dependencies and build files
+node_modules/
+dist/
+
+# Local vector database
 data/chroma_db/
+
+# Evaluation output
+eval/results/
+
+# Windows files
+desktop.ini

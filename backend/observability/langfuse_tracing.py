@@ -11,7 +11,9 @@ import logging
 import os
 
 logger = logging.getLogger(__name__)
+from dotenv import load_dotenv
 
+load_dotenv()
 
 def _client():
     if not (os.getenv("LANGFUSE_PUBLIC_KEY") and os.getenv("LANGFUSE_SECRET_KEY")):
