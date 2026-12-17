@@ -5,14 +5,14 @@
 - **Track:** RAG
 - **Topic:** Medical Lab Report & Reference Explainer
 - **Orchestration pattern:** Guardrailed Two-Step Extraction + RAG Pipeline
-- **Local LLM:** Ollama `llama3.2:1b` (the model currently configured in the source code)
+- **Local LLM:** Ollama `llama3.2:1b` (currently configured in the source code)
 - **Backend:** FastAPI
 - **Frontend:** React + Vite
 - **Vector store:** ChromaDB
 - **Embedding model:** Sentence Transformers `all-MiniLM-L6-v2`
 - **Observability:** Langfuse (optional)
 
-> The project brief recommends an approximately 4B Ollama model. This repository currently configures `llama3.2:1b`; the model size is a known deviation and should be discussed with the project evaluator or changed only after testing the available hardware.
+> The project brief recommends an approximately 4B Ollama model. This repository currently uses `llama3.2:1b`, so model size is a known deviation. The configured embedding model is Sentence Transformers `all-MiniLM-L6-v2`, rather than Ollama `nomic-embed-text`. These implementation differences should be considered during evaluation.
 
 ## Problem statement
 
@@ -34,7 +34,7 @@ CBC reports contain technical parameter names, measured values, units, and refer
 2. **Text extraction:** PyMuPDF extracts selectable text. Scanned PDFs are not OCR-enabled.
 3. **Parameter extraction:** CBC parameter names, values, and units are extracted.
 4. **Parameter matching:** Alias and unit dictionaries are used to identify standardized parameters. Uncertain matches are not treated as accepted values.
-5. **Reference classification:** Accepted parameters are compared with the selected reference data and classified as Low, Normal, High, or not assessed.
+5. **Reference classification:** Accepted parameters are compared with the selected reference data and classified as Low, Normal, High, or Not Assessed.
 6. **Educational retrieval:** The application embeds a query with `all-MiniLM-L6-v2` and retrieves relevant chunks from the ChromaDB collection `cbc_medical_knowledge`.
 7. **Explanation generation:** Ollama generates short explanations grounded in structured report data and retrieved educational content.
 8. **Chat:** Users can ask follow-up educational questions about the report.
@@ -42,45 +42,50 @@ CBC reports contain technical parameter names, measured values, units, and refer
 
 ### Two-step RAG orchestration
 
-- **Step 1 — Guardrailed extraction and assessment:** Parse the PDF, extract CBC parameters, match them, and compare only the parameters present in the report with applicable reference ranges. Missing measurements are not imputed.
+- **Step 1 — Guardrailed extraction and assessment:** Parse the PDF, extract CBC parameters, match them, and compare only the parameters present in the report with applicable reference ranges. Missing measurements are not imputed; absent measurements remain Not Reported/Not Assessed.
 - **Step 2 — Reference-grounded explanation:** Retrieve educational context and generate a plain-English explanation. The application does not provide a diagnosis or treatment recommendation.
 
 ## Repository layout
 
 ```text
-backend/                 FastAPI API and processing modules
-  pdf_processing/        PDF text and CBC parameter extraction
-  parameter_matching/    Alias and unit matching
-  reference_classification/ Reference range classification
-  rag/                   ChromaDB retrieval
-  llm/                   Ollama explanation and chat
-  observability/         Optional Langfuse tracing
-frontend/                React + Vite user interface
-data/                    Local data and ChromaDB persistence location
-eval/                    Deterministic guardrail evaluation
-  run_eval.py
-  results/               Generated JSON and Markdown reports
-docs/langfuse_traces/    Trace evidence instructions and screenshots
-notebooks/               Data exploration and development notebooks
+backend/                    FastAPI API and processing modules
+  pdf_processing/           PDF text and CBC parameter extraction
+  parameter_matching/       Alias and unit matching
+  reference_classification/ Reference-range classification
+  rag/                      ChromaDB ingestion and retrieval
+  llm/                      Ollama explanation and chat
+  observability/             Optional Langfuse tracing
+frontend/                   React + Vite user interface
+data/
+  medical_knowledge/        Six educational RAG text documents
+  cbc_dataset/              De-identified dataset and reference files
+  sample_reports/            Sample report and generated analysis outputs
+eval/
+  dataset.json              15 curated guardrail evaluation cases
+  run_eval.py               20-case local deterministic evaluation
+  run_dataset_eval.py       15-case dataset evaluation runner
+  failure_case.md           Documented failure, fix, and retest
+docs/langfuse_traces/       Trace evidence and evaluation summary
+docs/screenshots/           Application and observability screenshots
+notebooks/                  Data exploration and development notebooks
 ```
 
 ## Application and observability screenshots
 
-The screenshots below document the running LabWise application, its CBC analysis workflow, and Langfuse observability. The following genuine screenshots are stored in `docs/screenshots/`.
+The screenshots below document the running LabWise application, its CBC analysis workflow, and Langfuse observability.
 
 | Screenshot | What it demonstrates |
 |---|---|
-| [01 — Home page](docs/screenshots/home.png) | LabWise landing page and main interface |
-| [02 — Chat](docs/screenshots/chat.png) | User question and generated educational response |
-| [03 — PDF upload](docs/screenshots/pdf_upload.png) | Sample CBC PDF uploaded to the application |
-| [04 — CBC analysis](docs/screenshots/cbc_analysis.png) | Extracted values and reference-range classifications |
-| [05 — Langfuse dashboard](docs/screenshots/langfuse.png) | Root traces for chat and report analysis |
-| [06 — Trace hierarchy](docs/screenshots/tree_hierarchy.png) | Root trace, RAG retrieval span, and LLM generation |
-| [07 — Generation details](docs/screenshots/generation.png) | Generation model and available usage details |
-| — | Performance and token usage are shown in the generation details screenshot where available |
-| [09 — Guardrail evaluation](docs/screenshots/evaluation_results.png) | Local 20-case refusal-guardrail test result |
+| [Home page](docs/screenshots/home.png) | LabWise landing page and main interface |
+| [Chat](docs/screenshots/chat.png) | User question and generated educational response |
+| [PDF upload](docs/screenshots/pdf_upload.png) | Sample CBC PDF uploaded to the application |
+| [CBC analysis](docs/screenshots/cbc_analysis.png) | Extracted values and reference-range classifications |
+| [Langfuse dashboard](docs/screenshots/langfuse.png) | Root traces for chat and report analysis |
+| [Trace hierarchy](docs/screenshots/tree_hierarchy.png) | Root trace, RAG retrieval span, and LLM generation |
+| [Generation details](docs/screenshots/generation.png) | Generation model and available usage details |
+| [Guardrail evaluation](docs/screenshots/evaluation_results.png) | Local 20-case refusal-guardrail test result |
 
-Only add screenshots after capturing them from your own running application. Use de-identified sample reports and hide API keys, patient identifiers, and other sensitive information. Screenshot 10 (Langfuse Dataset evaluation) should be added only if that separate evaluation has actually been run.
+Only use screenshots captured from your own running application. Use de-identified sample reports and hide API keys, patient identifiers, and other sensitive information. Add further evaluation screenshots only when that evaluation has actually been run.
 
 See [the screenshot upload guide](docs/screenshots/README.md) for filenames and upload instructions.
 
@@ -97,13 +102,13 @@ See [the screenshot upload guide](docs/screenshots/README.md) for filenames and 
 | Embeddings | Sentence Transformers, `all-MiniLM-L6-v2` |
 | LLM runtime | Ollama, `llama3.2:1b` |
 | Observability | Langfuse Python SDK |
-| Evaluation | Python deterministic test runner |
+| Evaluation | Python deterministic test runners |
 
 ## Data and knowledge base
 
-The RAG retriever expects a persistent ChromaDB database at `data/chroma_db` with a collection named `cbc_medical_knowledge`. The embedding model configured in the retriever is `all-MiniLM-L6-v2`.
+The RAG knowledge base uses **six educational `.txt` documents** stored in `data/medical_knowledge/`. These documents cover CBC concepts and parameter explanations. Patient reports and measurement datasets are not ingested into the RAG knowledge base.
 
-The ChromaDB directory is intentionally excluded from Git because it is generated local data. Ensure the knowledge base has been created/populated in your environment before using retrieval-dependent explanations. This repository version does not currently expose a documented, reproducible ingestion command; do not assume that installing requirements alone creates the collection.
+The ChromaDB collection is named `cbc_medical_knowledge` and is persisted under `data/chroma_db`. The local ChromaDB directory is generated data and is excluded from Git. Rebuild it when needed using the ingestion command below.
 
 Use only public/de-identified sample reports for demonstrations. Do not commit real patient reports or identifiable health information.
 
@@ -141,7 +146,7 @@ ollama pull llama3.2:1b
 ollama serve
 ```
 
-If Ollama is already running as a background service, the `ollama serve` command may report that the port is already in use; use the existing service.
+If Ollama is already running as a background service, use the existing service.
 
 ### 4. Configure optional Langfuse tracing
 
@@ -155,22 +160,36 @@ $env:LANGFUSE_SECRET_KEY="your_secret_key"
 $env:LANGFUSE_BASE_URL="https://cloud.langfuse.com"
 ```
 
-Langfuse is optional. Without both keys, the application should run with tracing disabled.
+Langfuse is optional. Without both keys, the application runs with tracing disabled.
 
-### 5. Ensure the local RAG collection exists
+### 5. Build the local RAG knowledge base
 
-Before using retrieval-dependent features, ensure `data/chroma_db` contains the ChromaDB collection `cbc_medical_knowledge`. The retriever currently opens this existing collection; it does not build or ingest it automatically.
+From the repository root, with the virtual environment activated:
+
+```powershell
+py -m backend.rag.ingest
+```
+
+This loads the six educational text documents, creates chunks and embeddings, and stores them in the `cbc_medical_knowledge` ChromaDB collection.
+
+To clear and rebuild the collection:
+
+```powershell
+py -m backend.rag.ingest --reset
+```
+
+The ingestion process does not ingest patient reports or the CBC measurement datasets.
 
 ### 6. Start the backend
 
-From the repository root, with the virtual environment activated:
+From the repository root:
 
 ```powershell
 py -m uvicorn backend.api:app --reload
 ```
 
-Backend health check: http://127.0.0.1:8000/health  
-Interactive API documentation: http://127.0.0.1:8000/docs
+- Backend health check: http://127.0.0.1:8000/health
+- Interactive API documentation: http://127.0.0.1:8000/docs
 
 ### 7. Start the frontend
 
@@ -186,47 +205,62 @@ Open the Vite URL printed in the terminal (normally http://localhost:5173).
 
 ## Evaluation
 
-Run from the repository root:
+Run the evaluation commands from the repository root.
+
+### Local deterministic guardrail evaluation
 
 ```powershell
 py eval/run_eval.py
 ```
 
-The latest confirmed local run reported:
+The latest reported local run:
 
 | Metric | Result |
 |---|---:|
 | Test cases | 20 |
 | Passed | 20 |
 | Failed | 0 |
-| Pass rate | **100.00%** |
+| Pass rate | **100%** |
 
-Generated reports:
+This 20-case test evaluates the phrase-based diagnostic-refusal intent detector only. It does not measure medical correctness, retrieval relevance, reference-range classification accuracy, or end-to-end LLM quality.
 
-- [JSON report](eval/results/latest_eval.json)
-- [Markdown report](eval/results/latest_eval.md)
+### Curated dataset evaluation
 
-**Evaluation scope:** These 20 deterministic tests exercise the phrase-based diagnostic-refusal detector only. They do not measure medical correctness, retrieval relevance, reference-range classification accuracy, or end-to-end LLM quality. Phrase matching can miss paraphrased or indirect unsafe requests; 100% on this test set does not prove complete safety coverage.
+```powershell
+py eval/run_dataset_eval.py
+```
 
-**Rubric follow-up:** The project brief also asks for a 10–15-query Langfuse Dataset evaluation with programmatic scores and a documented failure/fix. The local 20-case script is not a Langfuse Dataset run. That additional evaluation and its score evidence remain to be completed and documented.
+The curated dataset contains 15 cases: 8 refusal-intent cases and 7 educational-query cases. The final result reported by the project run was **15/15 passed** after a documented phrase-matching failure was fixed.
+
+- [Evaluation dataset](eval/dataset.json)
+- [Dataset evaluation runner](eval/run_dataset_eval.py)
+- [Failure-to-fix report](eval/failure_case.md)
+- [Langfuse evaluation summary](docs/langfuse_traces/evaluation_summary.md)
+- [Langfuse trace documentation](docs/langfuse_traces/README.md)
+
+**Evaluation scope:** The local and dataset runners evaluate the intent/refusal classifier; they do not call the LLM for every case and do not establish end-to-end medical safety or clinical accuracy. A 100% result on these test sets does not prove complete safety coverage.
+
+The Langfuse dataset experiment is documented here: [View experiment results](https://cloud.langfuse.com/project/cmxm3ejsu0040ad0ewtvbao38/experiments/results?baseline=b48a45db7e394af7).
 
 ## Langfuse observability
 
-When configured, the backend records request-level traces and spans for PDF text extraction, CBC parameter extraction, reference classification, RAG retrieval, and Ollama generation. Session IDs are accepted through the `X-Session-ID` request header.
+When configured, the backend records request-level traces and spans for operations such as PDF text extraction, CBC parameter extraction, reference classification, RAG retrieval, and Ollama generation. Session IDs are accepted through the `X-Session-ID` request header.
 
-The tracing code records operation metadata and, where available, Ollama input/output token counters. It is designed not to send PDF contents, patient measurements, or chat message bodies as trace input. Inspect your own Langfuse project to confirm the data visible in your deployment.
+The tracing implementation uses the Langfuse SDK and custom tracing helpers. It is **not** a LangChain `CallbackHandler` integration. The code records operation metadata and, where available, Ollama input/output token counters. It is designed not to send PDF contents, patient measurements, or chat message bodies as trace input. Verify the data visible in your own Langfuse project.
 
-See [Langfuse trace evidence instructions](docs/langfuse_traces/README.md) and [evaluation summary](docs/langfuse_traces/evaluation_summary.md). Add genuine, privacy-reviewed screenshots after capturing them from your own Langfuse project.
+See [Langfuse trace evidence instructions](docs/langfuse_traces/README.md) and [evaluation summary](docs/langfuse_traces/evaluation_summary.md).
 
 ## Safety, privacy, and limitations
 
-- LabWise is for educational explanation and is not a medical diagnostic tool.
+- LabWise is an educational explanation tool, not a medical diagnostic system.
 - It does not recommend medicines or treatment.
 - The current refusal detector is phrase-based and is not a complete medical safety classifier.
-- Missing CBC measurements are not imputed; absent values remain unreported/not assessed.
+- Missing CBC measurements are not imputed; absent values remain Not Reported/Not Assessed.
 - Scanned PDFs need OCR, which is not enabled in the current API.
-- The local ChromaDB collection must be prepared separately.
-- The current LLM model is `llama3.2:1b`, not the approximately 4B model recommended in the assignment brief.
+- Only accepted parameter matches with suitable reference selections are classified.
+- The current LLM is `llama3.2:1b`, not the approximately 4B model recommended in the project brief.
+- Embeddings currently use `all-MiniLM-L6-v2`, not Ollama `nomic-embed-text`.
+- Langfuse tracing uses custom SDK instrumentation rather than the requested LangChain `CallbackHandler`.
 - Use de-identified sample data only and never publish patient-identifiable information.
 
 ## 10-minute demo video
@@ -235,4 +269,4 @@ See [Langfuse trace evidence instructions](docs/langfuse_traces/README.md) and [
 
 Set Google Drive access to **Anyone with the link — Viewer**, then replace the placeholder above with the share link.
 
-Suggested video flow: problem statement → architecture → repository walkthrough → live PDF upload and chat → evaluation → Langfuse trace walkthrough → genuine failure-to-fix explanation.
+Suggested video flow: problem statement → architecture → repository walkthrough → RAG ingestion → live PDF upload and chat → evaluation → Langfuse trace walkthrough → failure-to-fix explanation.
