@@ -80,7 +80,7 @@ The screenshots below document the running LabWise application, its CBC analysis
 | — | Performance and token usage are shown in the generation details screenshot where available |
 | [09 — Guardrail evaluation](docs/screenshots/evaluation_results.png) | Local 20-case refusal-guardrail test result |
 
-Only add screenshots after capturing them from your own running application. Use de-identified sample reports and hide API keys, patient identifiers, and other sensitive information. Screenshot 10 (Langfuse Dataset evaluation) should be added only if that separate evaluation has actually been run.
+Only add screenshots captured from your own running application. Use de-identified sample reports and hide API keys, patient identifiers, and other sensitive information. The 15-case Langfuse Dataset evaluation has been run; a separate screenshot of its results may be added if available. Do not present a screenshot placeholder as evidence.
 
 See [the screenshot upload guide](docs/screenshots/README.md) for filenames and upload instructions.
 
@@ -103,7 +103,7 @@ See [the screenshot upload guide](docs/screenshots/README.md) for filenames and 
 
 The RAG retriever expects a persistent ChromaDB database at `data/chroma_db` with a collection named `cbc_medical_knowledge`. The embedding model configured in the retriever is `all-MiniLM-L6-v2`.
 
-The ChromaDB directory is intentionally excluded from Git because it is generated local data. Ensure the knowledge base has been created/populated in your environment before using retrieval-dependent explanations. This repository version does not currently expose a documented, reproducible ingestion command; do not assume that installing requirements alone creates the collection.
+The ChromaDB directory is intentionally excluded from Git because it is generated local data. Build the local knowledge base after installing the requirements by running the repository's ingestion script. It ingests only the six educational `.txt` documents in `data/medical_knowledge`; patient reports and measurement datasets are not added to the RAG index.
 
 Use only public/de-identified sample reports for demonstrations. Do not commit real patient reports or identifiable health information.
 
@@ -157,9 +157,15 @@ $env:LANGFUSE_BASE_URL="https://cloud.langfuse.com"
 
 Langfuse is optional. Without both keys, the application should run with tracing disabled.
 
-### 5. Ensure the local RAG collection exists
+### 5. Build the local RAG knowledge base
 
-Before using retrieval-dependent features, ensure `data/chroma_db` contains the ChromaDB collection `cbc_medical_knowledge`. The retriever currently opens this existing collection; it does not build or ingest it automatically.
+From the repository root, run:
+
+```powershell
+py -m backend.rag.ingest
+```
+
+This loads the six educational text files from `data/medical_knowledge`, creates chunks and embeddings, and populates the local ChromaDB collection `cbc_medical_knowledge` under `data/chroma_db`. To delete and rebuild the collection, run `py -m backend.rag.ingest --reset`. The generated ChromaDB directory is local and is not committed to Git.
 
 ### 6. Start the backend
 
@@ -186,11 +192,14 @@ Open the Vite URL printed in the terminal (normally http://localhost:5173).
 
 ## Evaluation
 
-Run from the repository root:
+Run both evaluation scripts from the repository root:
 
 ```powershell
 py eval/run_eval.py
+py eval/run_dataset_eval.py
 ```
+
+The first command runs the 20-case local guardrail test. The second runs the curated 15-case intent dataset and uploads Langfuse dataset items and numeric scores when `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` are configured.
 
 The latest confirmed local run reported:
 
@@ -208,7 +217,7 @@ Generated reports:
 
 **Evaluation scope:** These 20 deterministic tests exercise the phrase-based diagnostic-refusal detector only. They do not measure medical correctness, retrieval relevance, reference-range classification accuracy, or end-to-end LLM quality. Phrase matching can miss paraphrased or indirect unsafe requests; 100% on this test set does not prove complete safety coverage.
 
-**Rubric follow-up:** The project brief also asks for a 10–15-query Langfuse Dataset evaluation with programmatic scores and a documented failure/fix. The local 20-case script is not a Langfuse Dataset run. That additional evaluation and its score evidence remain to be completed and documented.
+**Curated 15-case dataset evaluation:** The separate `eval/run_dataset_eval.py` runner was executed and the final result was confirmed as 15/15 passed (100%) after the guardrail pattern fix documented in [the failure-to-fix report](eval/failure_case.md). The runner checks 8 refusal-intent cases and 7 educational-intent cases, writes `eval/results/dataset_eval_latest.json`, and publishes dataset items and numeric scores to Langfuse when credentials are configured. This is a deterministic intent-classifier evaluation, not an end-to-end LLM, RAG, clinical, or reference-range accuracy test. The final 15/15 result was user-confirmed; the exact final console output was not retained in the conversation.
 
 ## Langfuse observability
 
@@ -216,7 +225,7 @@ When configured, the backend records request-level traces and spans for PDF text
 
 The tracing code records operation metadata and, where available, Ollama input/output token counters. It is designed not to send PDF contents, patient measurements, or chat message bodies as trace input. Inspect your own Langfuse project to confirm the data visible in your deployment.
 
-See [Langfuse trace evidence instructions](docs/langfuse_traces/README.md) and [evaluation summary](docs/langfuse_traces/evaluation_summary.md). Add genuine, privacy-reviewed screenshots after capturing them from your own Langfuse project.
+See [Langfuse trace evidence instructions](docs/langfuse_traces/README.md) and [evaluation summary](docs/langfuse_traces/evaluation_summary.md). Review the existing screenshots in `docs/screenshots/` and add any additional Langfuse dataset-result screenshots only if you have captured them directly from your own project. Do not fabricate evidence.
 
 ## Safety, privacy, and limitations
 
