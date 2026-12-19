@@ -4,27 +4,13 @@ import re
 import requests
 
 from backend.observability.langfuse_tracing import trace_generation, record_generation_usage
+from backend.parameter_matching.exact_matching import load_alias_dictionary
+from backend.parameter_matching.unit_matching import load_unit_dictionary
+from backend.parameter_matching.matching_engine import match_parameter
+from backend.parameter_matching.normalize import normalize_text
 
 OLLAMA_URL = "http://localhost:11434/api/chat"
 MODEL_NAME = "llama3.2:1b"
-
-ALIASES = {
-    "hemoglobin": ["hemoglobin", "haemoglobin", "hb"],
-    "rbc": ["rbc", "red blood cell"],
-    "hematocrit": ["hematocrit", "haematocrit", "hct", "pcv"],
-    "mcv": ["mcv", "mean corpuscular volume"],
-    "mch": ["mch", "mean corpuscular hemoglobin"],
-    "mchc": ["mchc"],
-    "rdw-cv": ["rdw", "rdw-cv"],
-    "wbc": ["wbc", "white blood cell", "leukocyte"],
-    "neutrophils": ["neutrophil"],
-    "lymphocytes": ["lymphocyte"],
-    "monocytes": ["monocyte"],
-    "eosinophils": ["eosinophil"],
-    "basophils": ["basophil"],
-    "platelet count": ["platelet", "platelets", "plt"],
-    "mpv": ["mpv", "mean platelet volume"]
-}
 
 
 def is_diagnostic_advice_request(question):
@@ -50,33 +36,52 @@ def is_diagnostic_advice_request(question):
 
 
 def _find_in_text(text, report_context):
-    text = text.lower()
-
+    """Resolve parameter phrases with the shared PDF matcher."""
+    alias_df = load_alias_dictionary()
+    unit_df = load_unit_dictionary()
+    rows = {}
     for item in report_context:
-        name = str(
-            item.get("Standard_Name") or item.get("Parameter") or ""
-        ).lower()
-
-        for alias in ALIASES.get(name, [name] if name else []):
-            if alias and re.search(r"\b" + re.escape(alias) + r"\b", text):
-                return item
-
-    return None
+        name = item.get("Standard_Name")
+        if name:
+            rows.setdefault(str(name).casefold(), []).append(item)
+    if not rows:
+        return None
+    words = normalize_text(text).split()
+    aliases = set(alias_df["Normalized_Alias"].dropna().astype(str))
+    max_words = min(6, max((len(a.split()) for a in aliases), default=1))
+    exact_hits = {}
+    fuzzy_hits = {}
+    for size in range(max_words, 0, -1):
+        for start in range(len(words) - size + 1):
+            phrase = " ".join(words[start:start + size])
+            if phrase not in aliases and len(phrase.replace(" ", "")) < 6:
+                continue
+            result = match_parameter(phrase, None, alias_df, unit_df, require_unit=False)
+            if result["Final_Status"] != "Accepted":
+                continue
+            name = str(result["Standard_Name"]).casefold()
+            if name not in rows:
+                continue
+            target = exact_hits if result["Matching_Method"] == "Exact" else fuzzy_hits
+            target[name] = rows[name]
+    hits = exact_hits or fuzzy_hits
+    if len(hits) != 1:
+        return None
+    matches = next(iter(hits.values()))
+    return matches[0] if len(matches) == 1 else None
 
 
 def _find_parameter(question, report_context, history):
     item = _find_in_text(question, report_context)
-
     if item:
         return item
-
+    if not re.search(r"\\b(it|its|that|this|those|these)\\b", question.lower()):
+        return None
     for message in reversed(history[-4:]):
         if isinstance(message, dict) and message.get("role") == "user":
-            return _find_in_text(
-                str(message.get("content", "")),
-                report_context
-            )
-
+            item = _find_in_text(str(message.get("content", "")), report_context)
+            if item:
+                return item
     return None
 
 
