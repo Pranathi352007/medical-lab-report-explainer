@@ -92,10 +92,9 @@ def chat_about_report(request: ChatRequest):
             }
 
         normalized_question = normalize_query(question)
-        if is_report_lookup_question(normalized_question):
-            retrieved_chunks = []
-        else:
-            retrieved_chunks = retrieve_information(normalized_question, top_k=2)
+        # Retrieve educational context even for questions mentioning a result.
+        # Direct result answers still use the structured report, not these chunks.
+        retrieved_chunks = retrieve_information(normalized_question, top_k=2)
         result = generate_report_answer(normalized_question, report_context, retrieved_chunks, history)
         sources, seen = [], set()
         for chunk in result.get("sources", []):
