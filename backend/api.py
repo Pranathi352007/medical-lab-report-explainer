@@ -91,11 +91,9 @@ def chat_about_report(request: ChatRequest):
                 "retrieval_status": "not_applicable"
             }
 
-        normalized_question = normalize_query(question)
-        # Retrieve educational context even for questions mentioning a result.
-        # Direct result answers still use the structured report, not these chunks.
-        retrieved_chunks = retrieve_information(normalized_question, top_k=2)
-        result = generate_report_answer(normalized_question, report_context, retrieved_chunks, history)
+        result = generate_report_answer(
+            question, report_context, conversation_history=history
+        )
         sources, seen = [], set()
         for chunk in result.get("sources", []):
             source = chunk.get("source", "Unknown source")
@@ -106,7 +104,7 @@ def chat_about_report(request: ChatRequest):
             "answer": result["answer"],
             "intent": result["intent"],
             "sources": sources,
-            "retrieval_status": "retrieved" if retrieved_chunks else "no_relevant_information"
+            "retrieval_status": "retrieved" if result.get("sources") else "not_used_or_unavailable"
         }
     except Exception as error:
         raise HTTPException(status_code=503, detail=(
