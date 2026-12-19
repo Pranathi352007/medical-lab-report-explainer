@@ -92,6 +92,9 @@ def is_report_lookup_question(question):
 def _intent(question):
     q = question.lower()
 
+    if any(x in q for x in ["what does", "explain", "meaning", "function", "mean?"]):
+        return "education"
+
     if any(x in q for x in [
         "reference range", "normal range", "normal value",
         "range for", "what range", "how much should"
