@@ -92,7 +92,7 @@ def is_report_lookup_question(question):
 def _intent(question):
     q = question.lower()
 
-    if any(x in q for x in ["what does", "what is", "what are", "explain", "meaning", "function", "mean?"]):
+    if any(x in q for x in ["what does", "explain", "meaning", "function", "mean?"]):
         return "education"
 
     if any(x in q for x in [
