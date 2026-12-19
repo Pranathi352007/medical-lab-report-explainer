@@ -22,7 +22,7 @@ def find_names(question, report):
     for alias, name in candidates:
         if not alias:
             continue
-        for m in re.finditer(r"(?<!\\w)" + re.escape(alias) + r"(?!\\w)", question.lower()):
+        for m in re.finditer(r"(?<!\w)" + re.escape(alias) + r"(?!\w)", question.lower()):
             hits.append((m.start(), m.end(), name))
     hits.sort(key=lambda h: (-(h[1]-h[0]), h[0]))
     occupied, chosen = [], []
@@ -39,12 +39,12 @@ def plan_query(question, report, history):
     q = normalize_query(question)
     names = find_names(q, report)
     lower = q.lower()
-    summary = bool(re.search(r"\\b(summarize|summarise|summary|overview|overall)\\b", lower))
-    abnormal = bool(re.search(r"\\b(abnormal|out of range|outside.*range)\\b", lower))
-    personal = bool(re.search(r"\\b(my|mine|report|result|results|level|levels)\\b", lower))
-    compare = bool(re.search(r"\\b(normal|high|low|range|compare|classification)\\b", lower))
-    educational = bool(re.search(r"\\b(what is|what are|function|meaning|mean|does|explain|why)\\b", lower))
-    if not names and re.search(r"\\b(it|that|those|second|first)\\b", lower) and not summary:
+    summary = bool(re.search(r"\b(summarize|summarise|summary|overview|overall)\b", lower))
+    abnormal = bool(re.search(r"\b(abnormal|out of range|outside.*range)\b", lower))
+    personal = bool(re.search(r"\b(my|mine|report|result|results|level|levels)\b", lower))
+    compare = bool(re.search(r"\b(normal|high|low|range|compare|classification)\b", lower))
+    educational = bool(re.search(r"\b(what is|what are|function|meaning|mean|does|explain|why)\b", lower))
+    if not names and re.search(r"\b(it|that|those|second|first)\b", lower) and not summary:
         for msg in reversed(history):
             if msg.get("role") == "user":
                 previous = find_names(normalize_query(str(msg.get("content", ""))), report)
@@ -94,7 +94,7 @@ def answer_query(question, report, history, retrieve, generate):
             lines.append("Not found in the report: " + ", ".join(missing) + ".")
         if not lines:
             lines = ["No matching assessed results were found."]
-        return {"answer": "\\n".join(lines) + "\\nThis is a reference comparison, not a diagnosis.",
+        return {"answer": "\n".join(lines) + "\nThis is a reference comparison, not a diagnosis.",
                 "intent": intent, "sources": [], "retrieval_status": "report_only"}
     chunks = []
     queries = [f"{n} medical meaning and reference range" for n in names] or [plan["question"]]
