@@ -122,6 +122,17 @@ def generate_report_answer(
     item = _find_parameter(question, report_context, history)
     intent = _intent(question)
 
+    if not item and intent in ("result", "range"):
+        return {
+            "answer": (
+                "I could not uniquely match that parameter to an accepted result in your "
+                "report. Please specify one reported parameter at a time. "
+                "Unreported parameters are not inferred."
+            ),
+            "intent": "clarification",
+            "sources": []
+        }
+
     if item and intent in ("result", "range"):
         name = item.get("Standard_Name") or item.get("Parameter") or "This parameter"
         value, unit = item.get("Value"), item.get("Unit") or ""
