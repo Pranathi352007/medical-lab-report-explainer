@@ -60,7 +60,7 @@ def chat_about_report(request: ChatRequest):
     allowed_fields = {
         "Parameter", "Standard_Name", "Value", "Unit", "Lower_Limit",
         "Upper_Limit", "Classification", "Selection_Status",
-        "Reference_Source", "Reference_ID"
+        "Reference_Source", "Reference_ID", "Final_Status"
     }
     report_context = [
         {key: value for key, value in item.items() if key in allowed_fields}
