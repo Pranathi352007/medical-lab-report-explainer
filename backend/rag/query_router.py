@@ -30,9 +30,9 @@ def find_names(question, report):
         if any(start < e and end > s for s, e in occupied):
             continue
         occupied.append((start, end))
-        if name.lower() not in [n.lower() for n in chosen]:
-            chosen.append(name)
-    return chosen
+        if name.lower() not in [n.lower() for _, n in chosen]:
+            chosen.append((start, name))
+    return [name for _, name in sorted(chosen)]
 
 
 def plan_query(question, report, history):
