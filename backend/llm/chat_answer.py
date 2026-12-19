@@ -42,7 +42,7 @@ def _find_in_text(text, report_context):
     rows = {}
     for item in report_context:
         name = item.get("Standard_Name")
-        if name:
+        if name and item.get("Final_Status") == "Accepted":
             rows.setdefault(str(name).casefold(), []).append(item)
     if not rows:
         return None
