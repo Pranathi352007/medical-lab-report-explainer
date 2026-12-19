@@ -10,7 +10,7 @@ AUTO_ACCEPT_SCORE = 90
 MANUAL_REVIEW_SCORE = 75
 
 
-def match_parameter(parameter_name, report_unit, alias_df, unit_df):
+def match_parameter(parameter_name, report_unit, alias_df, unit_df, *, require_unit=True):
 
     exact_result = exact_match(parameter_name, alias_df)
 
@@ -65,6 +65,18 @@ def match_parameter(parameter_name, report_unit, alias_df, unit_df):
                 "Unit_Status": "Not checked",
                 "Final_Status": "Manual Review"
             }
+
+    # A chat question may name a parameter without supplying a unit.
+    # Do not invent a unit or treat its absence as a PDF validation success.
+    if not require_unit and (report_unit is None or not str(report_unit).strip()):
+        return {
+            "Input_Parameter": parameter_name,
+            "Standard_Name": standard_name,
+            "Score": score,
+            "Matching_Method": method,
+            "Unit_Status": "Not provided",
+            "Final_Status": "Accepted" if score >= AUTO_ACCEPT_SCORE else "Manual Review"
+        }
 
     unit_result = check_unit(
         standard_name,
