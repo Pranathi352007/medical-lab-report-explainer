@@ -13,7 +13,7 @@ from backend.parameter_matching.exact_matching import load_alias_dictionary
 from backend.parameter_matching.unit_matching import load_unit_dictionary
 from backend.reference_classification.classification_engine import classify_report_results
 from backend.rag.retriever import retrieve_information
-from backend.rag.query_normalization import normalize_query
+from backend.rag.query_router import answer_query
 from backend.llm.llm_explainer import generate_batch_explanations
 from backend.llm.chat_answer import generate_report_answer, is_report_lookup_question, is_diagnostic_advice_request
 from backend.observability.langfuse_tracing import trace_request, trace_step, mark_safety_refusal
@@ -61,7 +61,7 @@ def chat_about_report(request: ChatRequest):
     allowed_fields = {
         "Parameter", "Standard_Name", "Value", "Unit", "Lower_Limit",
         "Upper_Limit", "Classification", "Selection_Status",
-        "Reference_Source", "Reference_ID"
+        "Reference_Source", "Reference_ID", "Final_Status"
     }
     report_context = [
         {key: value for key, value in item.items() if key in allowed_fields}
@@ -91,11 +91,8 @@ def chat_about_report(request: ChatRequest):
                 "retrieval_status": "not_applicable"
             }
 
-        normalized_question = normalize_query(question)
-        # Retrieve educational context even for questions mentioning a result.
-        # Direct result answers still use the structured report, not these chunks.
-        retrieved_chunks = retrieve_information(normalized_question, top_k=2)
-        result = generate_report_answer(normalized_question, report_context, retrieved_chunks, history)
+        result = answer_query(question, report_context, history, retrieve_information, generate_report_answer)
+        retrieved_chunks = result.get("sources", [])
         sources, seen = [], set()
         for chunk in result.get("sources", []):
             source = chunk.get("source", "Unknown source")
@@ -106,7 +103,7 @@ def chat_about_report(request: ChatRequest):
             "answer": result["answer"],
             "intent": result["intent"],
             "sources": sources,
-            "retrieval_status": "retrieved" if retrieved_chunks else "no_relevant_information"
+            "retrieval_status": result.get("retrieval_status", "retrieved" if retrieved_chunks else "no_relevant_information")
         }
     except Exception as error:
         raise HTTPException(status_code=503, detail=(

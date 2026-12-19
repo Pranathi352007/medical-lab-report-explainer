@@ -114,13 +114,14 @@ def generate_report_answer(
     question,
     report_context,
     retrieved_chunks,
-    conversation_history=None
+    conversation_history=None,
+    force_education=False
 ):
     history = conversation_history or []
     item = _find_parameter(question, report_context, history)
     intent = _intent(question)
 
-    if item and intent in ("result", "range"):
+    if not force_education and item and intent in ("result", "range"):
         name = item.get("Standard_Name") or item.get("Parameter") or "This parameter"
         value, unit = item.get("Value"), item.get("Unit") or ""
         low, high = item.get("Lower_Limit"), item.get("Upper_Limit")
