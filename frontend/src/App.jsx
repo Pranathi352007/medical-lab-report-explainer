@@ -48,6 +48,7 @@ function App() {
     const reportContext = analysis.results.map((item) => ({
       Parameter: item.Parameter,
       Standard_Name: item.Standard_Name,
+      Final_Status: item.Final_Status,
       Value: item.Value,
       Unit: item.Unit,
       Lower_Limit: item.Lower_Limit,
