@@ -186,3 +186,19 @@ def analyze_report(pdf_path, age, sex, lab_name, filename):
         "notice": "Educational information only. This output is not a diagnosis. Missing report values are not imputed."
     }
 
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Analyze a CBC report")
+    parser.add_argument("--pdf", required=True)
+    parser.add_argument("--age", type=int, required=True)
+    parser.add_argument("--sex", choices=["Male", "Female"], required=True)
+    parser.add_argument("--lab", default="")
+    args = parser.parse_args()
+
+    from pathlib import Path
+
+    result = analyze_report(args.pdf, args.age, args.sex, args.lab, Path(args.pdf).name)
+    print(result)
